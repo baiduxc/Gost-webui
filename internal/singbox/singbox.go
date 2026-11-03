@@ -38,6 +38,8 @@ type RealityCred struct {
 	ServerName string `json:"serverName"`
 	// IPMode 决定入站监听的地址族：auto（双栈）/ ipv4（0.0.0.0）/ ipv6（::）。
 	IPMode string `json:"ipMode,omitempty"`
+	// OutMode 决定 direct 出站解析策略：auto 双栈 / prefer_ipv6 优先 IPv6。
+	OutMode string `json:"outMode,omitempty"`
 }
 
 func GenerateRealityKeypair() (priv, pub string, err error) {
@@ -102,6 +104,7 @@ type instanceConfig struct {
 	} `json:"log"`
 	Inbounds  []json.RawMessage `json:"inbounds"`
 	Outbounds []json.RawMessage `json:"outbounds"`
+	DNS       map[string]any    `json:"dns,omitempty"`
 	Route     struct {
 		Final string `json:"final"`
 	} `json:"route"`
@@ -119,6 +122,14 @@ func buildInstanceConfig(id string, port int, c *RealityCred, apiAddr string) ([
 	ic.Log.Timestamp = true
 	ic.Route.Final = "out"
 	ic.Experimental.ClashAPI.ExternalController = apiAddr
+	preferIPv6 := model.NormalizeOutMode(c.OutMode) == model.OutModePreferIPv6
+	if preferIPv6 {
+		// sing-box 1.14 已移除 domain_strategy，改用 DNS strategy 排列 AAAA/A 结果。
+		ic.DNS = map[string]any{
+			"servers":  []map[string]any{{"type": "local", "tag": "local"}},
+			"strategy": "prefer_ipv6",
+		}
+	}
 
 	inbound := map[string]any{
 		"type":        "vless",
@@ -141,7 +152,12 @@ func buildInstanceConfig(id string, port int, c *RealityCred, apiAddr string) ([
 	if err != nil {
 		return nil, err
 	}
-	ob, err := json.Marshal(map[string]any{"type": "direct", "tag": "out"})
+	outbound := map[string]any{"type": "direct", "tag": "out"}
+	if preferIPv6 {
+		// direct 对请求中的域名显式使用上述 DNS，AAAA 优先但不禁止 IPv4 回退。
+		outbound["domain_resolver"] = "local"
+	}
+	ob, err := json.Marshal(outbound)
 	if err != nil {
 		return nil, err
 	}

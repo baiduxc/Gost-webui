@@ -76,6 +76,54 @@ func TestClientURLIPv6(t *testing.T) {
 	}
 }
 
+// TestBuildInstanceConfigPreferIPv6 校验优先 IPv6 使用 DNS strategy，且不禁止 IPv4。
+func TestBuildInstanceConfigPreferIPv6(t *testing.T) {
+	priv, pub, err := GenerateRealityKeypair()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range []string{"auto", "prefer_ipv6"} {
+		cred := &RealityCred{
+			UUID: GenerateUUID(), PrivateKey: priv, PublicKey: pub,
+			ShortID: GenerateShortID(), ServerName: "www.microsoft.com", OutMode: mode,
+		}
+		b, err := buildInstanceConfig("node-test", 24443, cred, "127.0.0.1:19399")
+		if err != nil {
+			t.Fatalf("mode %q: %v", mode, err)
+		}
+		var cfg struct {
+			DNS *struct {
+				Strategy string `json:"strategy"`
+				Servers  []struct {
+					Type string `json:"type"`
+					Tag  string `json:"tag"`
+				} `json:"servers"`
+			} `json:"dns"`
+			Outbounds []struct {
+				DomainResolver string `json:"domain_resolver"`
+			} `json:"outbounds"`
+		}
+		if err := json.Unmarshal(b, &cfg); err != nil {
+			t.Fatalf("mode %q: %v", mode, err)
+		}
+		if mode == "auto" {
+			if cfg.DNS != nil || cfg.Outbounds[0].DomainResolver != "" {
+				t.Fatalf("auto mode must keep original dual-stack config: %s", b)
+			}
+			continue
+		}
+		if cfg.DNS == nil || cfg.DNS.Strategy != "prefer_ipv6" {
+			t.Fatalf("prefer_ipv6 DNS strategy missing: %s", b)
+		}
+		if len(cfg.DNS.Servers) != 1 || cfg.DNS.Servers[0].Type != "local" || cfg.DNS.Servers[0].Tag != "local" {
+			t.Fatalf("prefer_ipv6 DNS server mismatch: %s", b)
+		}
+		if cfg.Outbounds[0].DomainResolver != "local" {
+			t.Fatalf("direct outbound resolver mismatch: %s", b)
+		}
+	}
+}
+
 // TestBuildInstanceConfigListenAddr 校验地址族决定入站监听地址，出站不受影响。
 func TestBuildInstanceConfigListenAddr(t *testing.T) {
 	priv, pub, err := GenerateRealityKeypair()

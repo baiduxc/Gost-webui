@@ -20,6 +20,21 @@ func TestNormalizeIPMode(t *testing.T) {
 	}
 }
 
+func TestNormalizeOutMode(t *testing.T) {
+	cases := []struct{ in, want string }{
+		{"", OutModeAuto},
+		{"auto", OutModeAuto},
+		{"prefer_ipv6", OutModePreferIPv6},
+		{" PREFER_IPV6 ", OutModePreferIPv6},
+		{"ipv6_only", OutModeAuto},
+	}
+	for _, c := range cases {
+		if got := NormalizeOutMode(c.in); got != c.want {
+			t.Fatalf("NormalizeOutMode(%q) = %q, want %q", c.in, got, c.want)
+		}
+	}
+}
+
 func TestIPModeListen(t *testing.T) {
 	cases := []struct{ in, want string }{
 		{"", "::"},

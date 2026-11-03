@@ -411,6 +411,7 @@ func (c *Controller) applyReality(ctx context.Context, n *model.Node) error {
 		ShortID:    n.RealityShortID,
 		ServerName: n.RealitySNI,
 		IPMode:     n.RealityIPMode,
+		OutMode:    n.RealityOutMode,
 	}
 	return c.SB.Apply(ctx, n.ID, n.ListenPort, cred, n.Enabled)
 }

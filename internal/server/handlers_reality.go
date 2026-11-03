@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"net"
 	"net/http"
 	"strings"
 
@@ -62,6 +63,30 @@ func (s *Server) buildRealityNode(in *nodeInput, old *model.Node) (*model.Node, 
 		return nil, fmt.Errorf("连接地址族无效（可选 auto / ipv4 / ipv6）")
 	}
 
+	// 出站策略：auto（双栈，默认）/ prefer_ipv6；未提交时编辑沿用旧值。
+	switch mode := strings.ToLower(strings.TrimSpace(in.RealityOutMode)); mode {
+	case "", model.OutModeAuto:
+		n.RealityOutMode = model.OutModeAuto
+		if old != nil && old.IsReality() && strings.TrimSpace(in.RealityOutMode) == "" {
+			n.RealityOutMode = model.NormalizeOutMode(old.RealityOutMode)
+		}
+	case model.OutModePreferIPv6:
+		n.RealityOutMode = mode
+	default:
+		return nil, fmt.Errorf("出站网络模式无效（可选 auto / prefer_ipv6）")
+	}
+
+	// 节点专用连接地址：未提交时编辑保留旧值；提交空串表示清除并回退到全局地址。
+	if in.RealityHost != nil {
+		host, err := normalizeRealityHost(*in.RealityHost)
+		if err != nil {
+			return nil, err
+		}
+		n.RealityHost = host
+	} else if old != nil && old.IsReality() {
+		n.RealityHost = old.RealityHost
+	}
+
 	// 编辑保留：私钥列表接口不下发，提交为空时沿用旧值
 	if old != nil && old.IsReality() {
 		if n.RealityPriv == "" {
@@ -99,4 +124,20 @@ func (s *Server) buildRealityNode(in *nodeInput, old *model.Node) (*model.Node, 
 		return nil, err
 	}
 	return n, nil
+}
+
+// normalizeRealityHost 校验节点连接地址：只允许域名或 IP，不允许协议、端口和路径。
+func normalizeRealityHost(v string) (string, error) {
+	host := strings.ToLower(strings.TrimSpace(v))
+	if host == "" {
+		return "", nil
+	}
+	// 兼容用户从 URL 中复制的 [IPv6] 形式，存储时去掉方括号。
+	if strings.HasPrefix(host, "[") && strings.HasSuffix(host, "]") {
+		host = strings.TrimSuffix(strings.TrimPrefix(host, "["), "]")
+	}
+	if net.ParseIP(host) != nil || validHostname(host) {
+		return host, nil
+	}
+	return "", fmt.Errorf("连接地址无效（请填写域名或 IP，不要带协议、端口或路径）")
 }

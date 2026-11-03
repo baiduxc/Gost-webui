@@ -46,6 +46,10 @@ type nodeInput struct {
 	RealitySni     string `json:"realitySni"`
 	// RealityIpMode 为 auto（双栈，默认）/ ipv4 / ipv6。
 	RealityIpMode string `json:"realityIpMode"`
+	// RealityHost 为节点专用连接域名/IP；nil 表示编辑时保留旧值，空串表示清除。
+	RealityHost *string `json:"realityHost"`
+	// RealityOutMode 为 auto（双栈，默认）/ prefer_ipv6。
+	RealityOutMode string `json:"realityOutMode"`
 	Quota          *struct {
 		Enabled   bool   `json:"enabled"`
 		Period    string `json:"period"`
@@ -160,9 +164,14 @@ func (s *Server) detectPublicIPFamily(v6 bool) string {
 	return ""
 }
 
-// clientHost 返回下发给客户端的连接地址：REALITY 节点选了地址族时换成对应族的公网 IP，
-// auto（默认）或域名维持 publicHost 不变。
+// clientHost 返回下发给客户端的连接地址：节点专用地址优先，其次按 REALITY 地址族
+// 选择对应公网 IP，auto（默认）或全局域名维持 publicHost 不变。
 func (s *Server) clientHost(n *model.Node) string {
+	if n != nil && n.IsReality() {
+		if host := strings.TrimSpace(n.RealityHost); host != "" {
+			return host
+		}
+	}
 	host := s.publicHost()
 	mode := model.IPModeAuto
 	if n != nil && n.IsReality() {

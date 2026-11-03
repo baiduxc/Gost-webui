@@ -1205,6 +1205,7 @@ async function openNodeForm(node) {
   const initMode = isReality ? 'reality' : (isGost ? 'gost' : 'link');
   const rv = (v) => esc(isReality && node ? (node[v] || '') : '');
   const ipm = (isReality && node && node.realityIpMode) || 'auto';
+  const rom = (isReality && node && node.realityOutMode) || 'auto';
   const gp = (isGost && node.gostProtocol) || 'ss';
   const gt = (isGost && node.gostTransport) || gostProtocol(gp).transport;
   const gl = isGost ? !!node.gostLocal : true;
@@ -1319,6 +1320,19 @@ async function openNodeForm(node) {
           <option value="ipv6"${ipm === 'ipv6' ? ' selected' : ''}>仅 IPv6（监听 ::，客户端经 IPv6 连入）</option>
         </select>
         <div class="hint" id="realityIpModeHint"></div>
+      </div>
+      <div class="field">
+        <label>出站网络模式</label>
+        <select id="f-reality-outmode">
+          <option value="auto"${rom === 'auto' ? ' selected' : ''}>自动双栈（默认）</option>
+          <option value="prefer_ipv6"${rom === 'prefer_ipv6' ? ' selected' : ''}>优先 IPv6（保留 IPv4 回退）</option>
+        </select>
+        <div class="hint">服务器访问支持 IPv6 的目标时优先走 IPv6；IPv6 不可用或目标不支持时仍回退 IPv4。仅影响服务器到目标网站的出站，不改变客户端入站方式。</div>
+      </div>
+      <div class="field">
+        <label>连接域名 / 地址（可选）</label>
+        <input id="f-reality-host" type="text" value="${rv('realityHost')}" placeholder="如 relay.example.com，留空使用全局服务器地址">
+        <div class="hint">优先用于客户端链接、二维码和订阅；IP 被封后只需修改 DNS 解析，无需重新分发链接。REALITY 不能经过 CDN，域名请设为 DNS only；仅 IPv6 模式建议只配置 AAAA 记录。</div>
       </div>
       <div class="row">
         <div class="field">
@@ -1657,6 +1671,8 @@ async function saveNode(node) {
       realityPub: $('#f-reality-pub').value.trim(),
       realityPriv: $('#f-reality-priv').value.trim(),
       realityIpMode: $('#f-reality-ipmode').value,
+      realityOutMode: $('#f-reality-outmode').value,
+      realityHost: $('#f-reality-host').value.trim(),
     }, Object.assign({}, common, { udp: false }));
   } else {
     const link = $('#f-link').value.trim();

@@ -71,6 +71,12 @@ type Node struct {
 	// RealityIPMode 决定节点监听的地址族：空值或 auto 为双栈（兼容旧节点），
 	// ipv4 只监听 0.0.0.0，ipv6 只监听 IPv6 并下发服务器的 IPv6 地址。
 	RealityIPMode string `json:"realityIpMode,omitempty"`
+	// RealityHost 是该节点专用的客户端连接域名或 IP；优先于全局服务器地址。
+	// IP 被封后只需修改域名 DNS 解析，客户端链接无需更换。
+	RealityHost string `json:"realityHost,omitempty"`
+	// RealityOutMode 决定服务器访问目标网站的出站策略：auto 双栈（默认），
+	// prefer_ipv6 优先使用 IPv6，失败或目标不支持时仍可回退 IPv4。
+	RealityOutMode string `json:"realityOutMode,omitempty"`
 
 	Quota QuotaSpec `json:"quota"`
 	Rate  RateSpec  `json:"rate"`
@@ -122,6 +128,20 @@ func IPModeListen(mode string) string {
 		return "0.0.0.0"
 	}
 	return "::"
+}
+
+// reality 节点的出站策略取值。
+const (
+	OutModeAuto       = "auto"
+	OutModePreferIPv6 = "prefer_ipv6"
+)
+
+// NormalizeOutMode 归一化出站策略，空值与未知值均视为自动双栈。
+func NormalizeOutMode(v string) string {
+	if strings.ToLower(strings.TrimSpace(v)) == OutModePreferIPv6 {
+		return OutModePreferIPv6
+	}
+	return OutModeAuto
 }
 
 func (n *Node) ServiceNames() []string {
