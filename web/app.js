@@ -12,44 +12,7 @@ const BASE = (() => {
   return p.replace(/[^/]*$/, '');
 })();
 
-const ICONS = {
-  grid: '<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>',
-  server: '<path d="M3 4h18v6H3zM3 14h18v6H3zM7 7h.01M7 17h.01"/>',
-  bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
-  settings: '<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/>',
-  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
-  sun: '<path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>',
-  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  copy: '<path d="M9 9h10v10H9z"/><path d="M5 15H4V4h11v1"/>',
-  edit: '<path d="M11 4H4v16h16v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/>',
-  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
-  power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>',
-  reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',
-  qr: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM19 19h2v2h-2zM14 19h2v2h-2zM19 14h2v2h-2z"/>',
-  link: '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
-  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
-  external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/>',
-  check: '<path d="M20 6L9 17l-5-5"/>',
-  x: '<path d="M18 6L6 18M6 6l12 12"/>',
-  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
-  rss: '<path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><path d="M4.5 17.5h2.5V20H4.5z"/>',
-  chevron: '<path d="M6 9l6 6 6-6"/>',
-  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-  key: '<path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3"/>',
-  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
-  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
-};
-
-function renderIcons(root = document) {
-  $$('[data-icon]', root).forEach(el => {
-    const name = el.dataset.icon;
-    if (!ICONS[name]) return;
-    el.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">${ICONS[name]}</svg>`;
-  });
-}
-const icon = (name, cls = '') =>
-  `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">${ICONS[name] || ''}</svg>`;
+const icon = (name, cls = '') => svgOf(name, cls);
 
 /* ---------------- 状态 ---------------- */
 let state = {
@@ -69,6 +32,8 @@ let state = {
   publicHostPrivate: false,
   lastParsed: null,
   timer: null,
+  sysSheetOpen: false,
+  statusbar: null,
 };
 
 /* ---------------- 工具 ---------------- */
@@ -92,31 +57,12 @@ async function api(path, opts = {}) {
   return data;
 }
 
-let toastTimer = null;
 function toast(msg, type = 'ok') {
-  const el = $('#toast');
-  el.textContent = msg;
-  el.className = 'toast' + (type === 'err' ? ' err' : '');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+  UI.toast(msg, type === 'err' ? 'err' : 'ok');
 }
 
 function copyText(text) {
-  const done = () => toast('已复制到剪贴板');
-  const fallback = () => {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); done(); }
-    catch (e) { toast('复制失败，请手动复制', 'err'); }
-    document.body.removeChild(ta);
-  };
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).then(done).catch(fallback);
-  } else fallback();
+  UI.copy(text);
 }
 
 function fmtBytes(n) {
@@ -149,15 +95,16 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 /* ---------------- 主题（亮/暗双模） ---------------- */
 function refreshThemeBtn() {
   const t = document.documentElement.dataset.theme;
-  $('#themeBtn').innerHTML = icon(t === 'dark' ? 'sun' : 'moon');
-  $('#themeBtn').setAttribute('aria-label', t === 'dark' ? '切换到浅色' : '切换到深色');
-  $('#themeBtn').title = $('#themeBtn').getAttribute('aria-label');
+  const btn = $('#themeBtn');
+  if (!btn) return;
+  btn.innerHTML = icon(t === 'dark' ? 'sun' : 'moon');
+  btn.setAttribute('aria-label', t === 'dark' ? '切换到浅色' : '切换到深色');
+  btn.title = btn.getAttribute('aria-label');
 }
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
-  localStorage.setItem('gp_theme', t);
+  try { localStorage.setItem('atlas_theme', t); } catch (e) {}
   refreshThemeBtn();
-  if (state.overview && state.view === 'overview') renderOverview();
 }
 function cycleTheme() {
   applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
@@ -165,8 +112,10 @@ function cycleTheme() {
 function initTheme() {
   const q = new URLSearchParams(location.search);
   const themeParam = q.get('theme');
+  let saved = null;
+  try { saved = localStorage.getItem('atlas_theme'); } catch (e) {}
   document.documentElement.dataset.theme = (themeParam === 'light' || themeParam === 'dark')
-    ? themeParam : (localStorage.getItem('gp_theme') || 'light');
+    ? themeParam : (saved || 'light');
   refreshThemeBtn();
 }
 
@@ -175,16 +124,368 @@ async function init() {
   initTheme();
   renderIcons();
   loadBrand();
+  UI.bindAll(document);
+  if (window.Motion && Motion.spotlight) Motion.spotlight();
+  bindNavIndicator();
+  bindChrome();
   let sess = null;
   try { sess = await api('api/session', { silent401: true }); } catch (e) { sess = null; }
-  if (sess && sess.username) { const un = $('#userBtnName'); if (un) un.textContent = sess.username; }
+  if (sess && sess.username) setUserUI(sess.username);
   if (sess) state.twoFactor = !!sess.twoFactor;
   if (sess && sess.loggedIn) showApp(); else showLogin();
 }
 
+function setUserUI(username) {
+  const name = username || '账户';
+  const un = $('#userBtnName');
+  if (un) un.textContent = name;
+  const ava = $('#userAva');
+  if (ava) ava.textContent = String(name).trim().charAt(0).toUpperCase() || 'A';
+}
+
+// 导航流体指示块
+function bindNavIndicator() {
+  const nav = $('#nav');
+  if (!nav) return;
+  if (!nav.querySelector('.nav-fluid')) {
+    const ind = document.createElement('span');
+    ind.className = 'nav-fluid';
+    ind.setAttribute('aria-hidden', 'true');
+    nav.insertBefore(ind, nav.firstChild);
+    nav.classList.add('has-fluid');
+  }
+  positionNavIndicator();
+}
+function positionNavIndicator() {
+  const nav = $('#nav');
+  if (!nav) return;
+  const ind = nav.querySelector('.nav-fluid');
+  const active = nav.querySelector('a.active');
+  if (!ind || !active) return;
+  ind.style.height = active.offsetHeight + 'px';
+  ind.style.transform = 'translateY(' + active.offsetTop + 'px)';
+  ind.classList.add('ready');
+}
+
+// 选项卡流体高亮：与顶部导航同源的「拉长再收拢」水滴过渡
+function bindTabsFluid(el) {
+  if (!el) return;
+  if (!el._fluidBlob) {
+    const blob = document.createElement('span');
+    blob.className = 'tabs-fluid';
+    blob.setAttribute('aria-hidden', 'true');
+    el.insertBefore(blob, el.firstChild);
+    el.classList.add('has-fluid');
+    el._fluidBlob = blob;
+    if (window.ResizeObserver) new ResizeObserver(() => positionTabsFluid(el, false)).observe(el);
+    window.addEventListener('resize', () => positionTabsFluid(el, false));
+  }
+  positionTabsFluid(el, false);
+}
+function positionTabsFluid(el, animate) {
+  const blob = el && el._fluidBlob;
+  const active = el && el.querySelector('button.active');
+  if (!blob || !active) return;
+  // 用布局尺寸（offset*）而非 getBoundingClientRect，避免模态框缩放入场期间测到被 transform 缩小的值
+  const x = active.offsetLeft;
+  const y = active.offsetTop;
+  const w = active.offsetWidth;
+  const h = active.offsetHeight;
+  const prev = blob._pos;
+  if (animate && blob.classList.contains('ready') && prev) {
+    const left = Math.min(prev.x, x);
+    const right = Math.max(prev.x + prev.w, x + w);
+    blob.style.transition = 'none';
+    blob.style.width = (right - left) + 'px';
+    blob.style.height = h + 'px';
+    blob.style.transform = `translate(${left}px, ${y}px)`;
+    void blob.offsetWidth;
+    blob.style.transition = '';
+    blob.style.width = w + 'px';
+    blob.style.transform = `translate(${x}px, ${y}px)`;
+  } else {
+    blob.style.transition = 'none';
+    blob.style.width = w + 'px';
+    blob.style.height = h + 'px';
+    blob.style.transform = `translate(${x}px, ${y}px)`;
+    void blob.offsetWidth;
+    blob.style.transition = '';
+  }
+  blob._pos = { x, y, w, h };
+  blob.classList.add('ready');
+}
+
+// 页面级交互：状态栏（拖动 / 伸缩 / 悬浮 / 折叠）、图表重播、时钟、滚动磨砂
+const SB_MODES = { float: '悬浮伸缩', bar: '通栏自适应', mini: '折叠胶囊' };
+const SB_MIN_W = 360, SB_MAX_W = 720, SB_DEF_W = 480;
+
+function bindChrome() {
+  const island = $('#sbIsland');
+  if (island) {
+    island.addEventListener('click', () => toggleSbIsland());
+  }
+  const replay = $('#chartReplayBtn');
+  if (replay) {
+    replay.addEventListener('click', () => {
+      if (state.chart && state.chart.replay) {
+        state.chart.replay();
+        replay.classList.add('spinning');
+        setTimeout(() => replay.classList.remove('spinning'), 900);
+      }
+    });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+  const onScroll = () => document.body.classList.toggle('scrolled', (window.scrollY || document.documentElement.scrollTop) > 4);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  window.addEventListener('resize', () => {
+    clearTimeout(window._navTimer);
+    window._navTimer = setTimeout(() => { positionNavIndicator(); layoutSb(); }, 120);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const isl = $('#sbIsland');
+    if (!isl || !isl.classList.contains('open')) return;
+    const anyModal = ['#modal', '#subModal'].some(sel => { const m = $(sel); return m && !m.classList.contains('hidden'); });
+    if (!anyModal) closeSbIsland();
+  });
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-sb-mode]');
+    if (!btn) return;
+    applySbMode(btn.dataset.sbMode, true);
+  });
+  initStatusbar();
+}
+
+function initStatusbar() {
+  const sb = $('#gostStatusbar');
+  if (!sb) return;
+  const st = state.statusbar = { mode: 'float', width: SB_DEF_W, pos: null, customPos: false };
+  try {
+    const m = localStorage.getItem('gost_sb_mode');
+    if (SB_MODES[m]) st.mode = m;
+    const w = parseInt(localStorage.getItem('gost_sb_width') || '0', 10);
+    if (w >= SB_MIN_W && w <= SB_MAX_W) st.width = w;
+    const p = JSON.parse(localStorage.getItem('gost_sb_pos') || 'null');
+    if (p && typeof p.x === 'number' && typeof p.y === 'number') { st.pos = { x: p.x, y: p.y }; st.customPos = true; }
+  } catch (e) { /* 忽略存储异常 */ }
+  applySbMode(st.mode, false, true);
+  const grip = $('#sbGrip');
+  if (grip) {
+    grip.addEventListener('pointerdown', startSbDrag);
+    grip.addEventListener('dblclick', resetStatusbar);
+    grip.addEventListener('keydown', e => {
+      if (e.key === 'Home') { e.preventDefault(); resetStatusbar(); return; }
+      const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+      if (!keys.includes(e.key)) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 24 : 8;
+      const r = sb.getBoundingClientRect();
+      let x = r.left, y = r.top;
+      if (e.key === 'ArrowLeft') x -= step;
+      if (e.key === 'ArrowRight') x += step;
+      if (e.key === 'ArrowUp') y -= step;
+      if (e.key === 'ArrowDown') y += step;
+      st.customPos = true;
+      st.pos = { x: Math.max(8, Math.min(x, window.innerWidth - r.width - 8)), y: Math.max(8, Math.min(y, window.innerHeight - r.height - 8)) };
+      layoutSb();
+      saveSbState();
+    });
+  }
+  const resize = $('#sbResize');
+  if (resize) {
+    resize.addEventListener('pointerdown', startSbResize);
+    resize.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      if (st.mode !== 'float') return;
+      closeSbIsland();
+      const maxW = Math.max(280, Math.min(SB_MAX_W, window.innerWidth - 24));
+      const step = e.shiftKey ? 48 : 16;
+      st.width = Math.max(Math.min(SB_MIN_W, maxW), Math.min(st.width + (e.key === 'ArrowRight' ? step : -step), maxW));
+      layoutSb();
+      saveSbState();
+    });
+  }
+  // 折叠胶囊形态：点击空白区域展开回悬浮形态
+  sb.addEventListener('click', e => {
+    if (sb.dataset.mode !== 'mini') return;
+    if (e.target.closest('button, a, input, .dropdown, .dropdown-menu')) return;
+    applySbMode('float', true);
+  });
+}
+
+function applySbMode(mode, persist = true, silent = false) {
+  const sb = $('#gostStatusbar'), st = state.statusbar;
+  if (!sb || !st) return;
+  if (!SB_MODES[mode]) mode = 'float';
+  st.mode = mode;
+  sb.dataset.mode = mode;
+  if (mode === 'mini') closeSbIsland();
+  if (persist) { try { localStorage.setItem('gost_sb_mode', mode); } catch (e) {} }
+  $$('#sbModeMenu [data-sb-mode]').forEach(b => b.setAttribute('aria-checked', b.dataset.sbMode === mode ? 'true' : 'false'));
+  const btn = $('#sbModeBtn');
+  if (btn) btn.title = '切换状态栏形态（当前：' + SB_MODES[mode] + '）';
+  layoutSb();
+  if (persist && !silent) toast('状态栏形态：' + SB_MODES[mode]);
+}
+
+function layoutSb() {
+  const sb = $('#gostStatusbar'), st = state.statusbar;
+  if (!sb || !st) return;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  if (st.mode === 'bar') {
+    sb.style.left = ''; sb.style.top = ''; sb.style.right = ''; sb.style.bottom = ''; sb.style.width = '';
+    return;
+  }
+  const maxW = Math.max(280, Math.min(SB_MAX_W, vw - 24));
+  const minW = Math.min(SB_MIN_W, maxW);
+  st.width = Math.max(minW, Math.min(st.width || SB_DEF_W, maxW));
+  sb.style.width = st.mode === 'float' ? st.width + 'px' : '';
+  if (st.customPos && st.pos) {
+    const w = sb.offsetWidth || st.width;
+    const h = sb.offsetHeight || 50;
+    st.pos.x = Math.max(8, Math.min(st.pos.x, vw - w - 8));
+    st.pos.y = Math.max(8, Math.min(st.pos.y, vh - h - 8));
+    sb.style.left = st.pos.x + 'px';
+    sb.style.top = st.pos.y + 'px';
+    sb.style.right = 'auto';
+    sb.style.bottom = 'auto';
+  } else {
+    sb.style.left = (vw > 900 ? 272 : 12) + 'px';
+    sb.style.right = 'auto';
+    sb.style.top = 'auto';
+    sb.style.bottom = (vw <= 600 ? 10 : 16) + 'px';
+  }
+}
+
+function resetStatusbar() {
+  const st = state.statusbar;
+  if (!st) return;
+  st.pos = null;
+  st.customPos = false;
+  st.width = SB_DEF_W;
+  try { localStorage.removeItem('gost_sb_pos'); localStorage.removeItem('gost_sb_width'); } catch (e) {}
+  layoutSb();
+  toast('状态栏位置与宽度已复位');
+}
+
+function saveSbState() {
+  const st = state.statusbar;
+  if (!st) return;
+  try {
+    localStorage.setItem('gost_sb_pos', JSON.stringify(st.pos || {}));
+    localStorage.setItem('gost_sb_width', String(Math.round(st.width || SB_DEF_W)));
+  } catch (e) {}
+}
+
+function startSbDrag(e) {
+  const sb = $('#gostStatusbar'), st = state.statusbar;
+  if (!sb || !st || st.mode === 'bar') return;
+  if (e.button !== undefined && e.button !== 0) return;
+  const rect = sb.getBoundingClientRect();
+  const startX = e.clientX, startY = e.clientY, origL = rect.left, origT = rect.top;
+  sb.style.left = origL + 'px';
+  sb.style.top = origT + 'px';
+  sb.style.right = 'auto';
+  sb.style.bottom = 'auto';
+  st.customPos = true;
+  let raf = 0, lastEv = null;
+  const apply = () => {
+    raf = 0;
+    if (!lastEv) return;
+    const w = sb.offsetWidth, h = sb.offsetHeight;
+    const x = Math.max(8, Math.min(origL + lastEv.clientX - startX, window.innerWidth - w - 8));
+    const y = Math.max(8, Math.min(origT + lastEv.clientY - startY, window.innerHeight - h - 8));
+    sb.style.left = x + 'px';
+    sb.style.top = y + 'px';
+  };
+  const move = ev => { lastEv = ev; if (!raf) raf = requestAnimationFrame(apply); if (ev.cancelable) ev.preventDefault(); };
+  const up = () => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', up);
+    if (raf) cancelAnimationFrame(raf);
+    const r = sb.getBoundingClientRect();
+    st.pos = { x: Math.round(r.left), y: Math.round(r.top) };
+    saveSbState();
+  };
+  window.addEventListener('pointermove', move, { passive: false });
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+  if (e.cancelable) e.preventDefault();
+}
+
+function startSbResize(e) {
+  const sb = $('#gostStatusbar'), st = state.statusbar;
+  if (!sb || !st || st.mode !== 'float') return;
+  if (e.button !== undefined && e.button !== 0) return;
+  closeSbIsland();
+  const rect = sb.getBoundingClientRect();
+  const startX = e.clientX, startW = rect.width;
+  st.width = Math.round(startW);
+  sb.style.width = startW + 'px';
+  let raf = 0, lastEv = null;
+  const apply = () => {
+    raf = 0;
+    if (!lastEv) return;
+    const maxW = Math.min(SB_MAX_W, window.innerWidth - 24);
+    const minW = Math.min(SB_MIN_W, maxW);
+    const w = Math.max(minW, Math.min(startW + lastEv.clientX - startX, maxW));
+    sb.style.width = Math.round(w) + 'px';
+    st.width = Math.round(w);
+  };
+  const move = ev => { lastEv = ev; if (!raf) raf = requestAnimationFrame(apply); if (ev.cancelable) ev.preventDefault(); };
+  const up = () => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', up);
+    if (raf) cancelAnimationFrame(raf);
+    saveSbState();
+    layoutSb();
+  };
+  window.addEventListener('pointermove', move, { passive: false });
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+  if (e.cancelable) e.preventDefault();
+}
+
+function toggleSbIsland(force) {
+  const island = $('#sbIsland'), sb = $('#gostStatusbar');
+  if (!island || !sb) return;
+  const open = typeof force === 'boolean' ? force : !island.classList.contains('open');
+  island.classList.toggle('open', open);
+  island.setAttribute('aria-expanded', open ? 'true' : 'false');
+  sb.classList.toggle('sb-metrics-open', open);
+  if (open) setTimeout(() => {
+    if (!island.classList.contains('open')) return;
+    const st = state.statusbar;
+    if (st && st.customPos && st.pos) {
+      const r = sb.getBoundingClientRect();
+      if (r.right > window.innerWidth - 8) { st.pos.x = Math.max(8, window.innerWidth - r.width - 8); sb.style.left = st.pos.x + 'px'; }
+      if (r.bottom > window.innerHeight - 8) { st.pos.y = Math.max(8, window.innerHeight - r.height - 8); sb.style.top = st.pos.y + 'px'; }
+      saveSbState();
+    }
+  }, 560);
+}
+function closeSbIsland() {
+  const island = $('#sbIsland'), sb = $('#gostStatusbar');
+  if (island) { island.classList.remove('open'); island.setAttribute('aria-expanded', 'false'); }
+  if (sb) sb.classList.remove('sb-metrics-open');
+}
+
+function updateClock() {
+  const el = $('#sbClock');
+  if (!el) return;
+  const d = new Date();
+  const p = x => String(x).padStart(2, '0');
+  el.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+
 // 左上角 LOGO+标题点击回概览
 document.getElementById('brandBtn').onclick = () => {
-  const link = document.querySelector('.nav a[data-view="overview"]');
+  const link = document.querySelector('#nav a[data-view="overview"]');
   if (link) link.click();
 };
 
@@ -200,6 +501,7 @@ function applyBrand(title) {
   state.siteTitle = t;
   const el = $('#brandTitle'); if (el) el.textContent = t;
   document.title = t;
+  const lt = $('#loginTitle'); if (lt) lt.textContent = '登录 ' + t;
   const fv = $('#footerVersion');
   if (fv) fv.textContent = t + (state.version ? ' v' + String(state.version).replace(/^v/, '') : '');
 }
@@ -210,6 +512,15 @@ function showLogin() {
   clearInterval(state.timer);
   state.timer = null;
   resetLoginStep();
+  ['#subModal', '#modal'].forEach(sel => {
+    const m = $(sel);
+    if (m && !m.classList.contains('hidden')) {
+      if (typeof closeDialog === 'function') closeDialog(m);
+      else { m.classList.add('hidden'); m.innerHTML = ''; }
+    }
+  });
+  const app = $('#app'); if (app) app.inert = false;
+  state.sysSheetOpen = false;
 }
 
 /* 登录两步：密码 / 动态码 */
@@ -237,15 +548,18 @@ function loginError(msg) {
   const el = $(onStep2 ? '#loginErr2' : '#loginErr');
   if (!el) return;
   el.textContent = msg;
-  el.classList.remove('hidden');
+  el.classList.remove('hidden', 'shake');
+  void el.offsetWidth;
+  el.classList.add('shake');
 }
 function showApp() {
   $('#login').classList.add('hidden');
   $('#app').classList.remove('hidden');
   renderIcons();
+  requestAnimationFrame(() => { bindNavIndicator(); positionNavIndicator(); });
   // 右上角显示当前登录用户名
   api('api/session').then(s => {
-    if (s && s.username) { const un = $('#userBtnName'); if (un) un.textContent = s.username; }
+    if (s && s.username) setUserUI(s.username);
     state.twoFactor = !!(s && s.twoFactor);
   }).catch(() => {});
   refresh2FAState();
@@ -263,6 +577,7 @@ function showApp() {
 $('#loginBtn').onclick = async () => {
   const btn = $('#loginBtn');
   btn.disabled = true;
+  btn.classList.add('signing-in');
   clearLoginError();
   try {
     const r = await api('api/login', {
@@ -281,7 +596,7 @@ $('#loginBtn').onclick = async () => {
     showApp();
   } catch (e) {
     loginError(e.message);
-  } finally { btn.disabled = false; }
+  } finally { btn.disabled = false; btn.classList.remove('signing-in'); }
 };
 $('#loginOtpBtn').onclick = async () => {
   const code = $('#loginCode').value.trim();
@@ -306,31 +621,9 @@ $('#loginOtpBtn').onclick = async () => {
 $('#loginBackBtn').onclick = () => { state.challenge = ''; showLoginStep(1); };
 $('#loginCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#loginOtpBtn').click(); });
 $('#loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#loginBtn').click(); });
-// 右上角用户菜单（菜单临时挂到 body 并按按钮定位，避开 sidebar 磨砂层劫持 fixed 坐标）
-$('#userBtn').onclick = e => {
-  e.stopPropagation();
-  const dd = $('#userDropdown');
-  const wasOpen = dd.classList.contains('open');
-  closeAllDropdowns();
-  if (wasOpen) return;
-  dd.classList.add('open');
-  $('#userBtn').setAttribute('aria-expanded', 'true');
-  let menu = dd.querySelector('.dropdown-menu') || menuHome.get(dd);
-  if (!menu) return;
-  if (menu.parentElement !== document.body) { menuHome.set(dd, menu); document.body.appendChild(menu); }
-  const rect = $('#userBtn').getBoundingClientRect();
-  menu.style.display = 'flex';
-  menu.style.left = '0px'; menu.style.top = '0px';
-  const mr = menu.getBoundingClientRect();
-  let left = rect.right - (mr.width || 150);
-  if (left < 8) left = 8;
-  let top = rect.bottom + 6;
-  if (top + (mr.height || 0) > window.innerHeight - 8) top = Math.max(8, rect.top - (mr.height || 0) - 6);
-  menu.style.left = Math.round(left) + 'px';
-  menu.style.top = Math.round(top) + 'px';
-};
-$('#userPwBtn').onclick = () => { closeAllDropdowns(); openPasswordModal(); };
-$('#user2faBtn').onclick = () => { closeAllDropdowns(); open2FAModal(); };
+// 账户菜单由 Atlas UI 的 UI.bindAll 绑定
+$('#userPwBtn').onclick = () => openPasswordModal();
+$('#user2faBtn').onclick = () => open2FAModal();
 $('#sec2faBtn').onclick = () => open2FAModal();
 $('#revokeSessionsBtn').onclick = async () => {
   if (!await uiConfirm('将注销除本机外的全部登录会话，已记住的可信设备不受影响。确定继续？', { title: '注销其它设备', okText: '注销', danger: true })) return;
@@ -339,15 +632,18 @@ $('#revokeSessionsBtn').onclick = async () => {
     toast(`已注销 ${(r && r.revoked) || 0} 个会话`);
   } catch (e) { toast(e.message, 'err'); }
 };
-$('#userAboutBtn').onclick = () => { closeAllDropdowns(); openAboutModal(); };
+$('#userAboutBtn').onclick = () => openAboutModal();
 $('#logoutBtn').onclick = async () => {
-  closeAllDropdowns();
   if (!await uiConfirm('退出登录后需要重新输入密码，确定退出？', { title: '退出登录', okText: '退出', danger: true })) return;
   try { await api('api/logout', { method: 'POST' }); } catch (e) { /* ignore */ }
   showLogin();
 };
-document.addEventListener('click', e => { if (!e.target.closest('#userDropdown')) $('#userDropdown').classList.remove('open'); });
-$('#refreshBtn').onclick = () => refreshAll(true);
+$('#sysSettingsBtn').onclick = () => openSystemSettingsModal();
+$('#refreshBtn').onclick = async () => {
+  const btn = $('#refreshBtn');
+  btn.classList.add('spinning');
+  try { await refreshAll(true); } finally { setTimeout(() => btn.classList.remove('spinning'), 500); }
+};
 $('#themeBtn').onclick = cycleTheme;
 
 /* ---------------- 视图 ---------------- */
@@ -356,20 +652,27 @@ $('#nav').addEventListener('click', e => {
   if (a) { e.preventDefault(); setView(a.dataset.view); }
 });
 
-const VIEW_TITLE = { overview: '网络概览', nodes: '节点管理', notify: '通知提醒', system: '系统设置' };
-const VIEW_SUBTITLE = { overview: '流量与节点状态总览', nodes: '节点转发与配额管理', notify: '通知与告警设置', system: '面板与 gost 运行参数' };
+const VIEW_TITLE = {
+  overview: '网络概览 / Overview',
+  nodes: '节点管理 / Nodes',
+  notify: '通知提醒 / Notify',
+  system: '订阅与证书 / Subscription',
+};
 function setView(view) {
   state.view = view;
-  $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.view === view));
-  $$('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'view-' + view));
+  $$('#nav a').forEach(a => {
+    const on = a.dataset.view === view;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + view; });
   $('#viewTitle').textContent = VIEW_TITLE[view] || '';
-  $('#viewSubtitle').textContent = VIEW_SUBTITLE[view] || '';
-  $$('#nav a').forEach(a => a.setAttribute('aria-current', a.dataset.view === view ? 'page' : 'false'));
-  $('#sidebar').classList.remove('open');
+  requestAnimationFrame(positionNavIndicator);
   if (view === 'overview') renderOverview();
   if (view === 'nodes') renderNodes();
   if (view === 'notify') loadNotify();
   if (view === 'system') loadSystem();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 /* ---------------- 数据刷新 ---------------- */
@@ -385,7 +688,7 @@ async function refreshAll(manual = false) {
     if (state.view === 'overview') renderOverview();
     if (state.view === 'nodes') renderNodes();
     if (state.view === 'notify' && !state.notify) await loadNotify();
-    if (state.view === 'system') await loadSystem();
+    if (state.view === 'system' || state.sysSheetOpen) await loadSystem();
     if (manual) toast('已刷新');
   } catch (e) {
     if (e.message !== '未登录') toast(e.message, 'err');
@@ -393,12 +696,31 @@ async function refreshAll(manual = false) {
 }
 
 function renderStatusBar() {
-  const g = (state.overview && state.overview.gost) || {};
+  const ov = state.overview || {};
+  const g = ov.gost || {};
+  const met = (ov.host && ov.host.metrics) || {};
   const ok = g.running && g.reachable !== false;
-  $('#gostDot').className = 'status-dot ' + (ok ? 'ok' : 'bad');
-  $('#gostText').textContent = ok ? `gost 运行中 · PID ${g.pid || '—'}` : (g.running ? 'gost 异常' : 'gost 未运行');
-  const hc = $('#hostChip'); if (hc) hc.textContent = state.publicHost || '未检测到地址';
-  const bs = $('#brandSub'); if (bs) bs.textContent = `/ ${state.nodes.length} 节点`;
+  const dot = $('#gostDot');
+  if (dot) dot.className = 'sb-dot ' + (ok ? 'ok' : 'bad');
+  const gt = $('#gostText');
+  if (gt) gt.textContent = ok ? `gost 运行中 · PID ${g.pid || '—'}` : (g.running ? 'gost 异常' : 'gost 未运行');
+  // 侧栏工作区状态
+  const pulse = $('#wsPulse');
+  if (pulse) pulse.className = 'ws-pulse ' + (ok ? 'ok' : 'bad');
+  const wt = $('#wsStatusTitle'); if (wt) wt.textContent = ok ? 'GOST 引擎 · 运行中' : 'GOST 引擎 · 未连接';
+  const wst = $('#wsStatusText');
+  if (wst) wst.textContent = `${state.nodes.length} 个节点 · ${state.publicHost || '未检测到地址'}`;
+  const sbh = $('#sbHost'); if (sbh) sbh.textContent = state.publicHost || '—';
+  const nc = $('#navNodeCount'); if (nc) nc.textContent = state.nodes.length ? String(state.nodes.length) : '';
+  const ic = $('#islandMiniText'); if (ic) ic.textContent = `${state.nodes.length} 节点`;
+  const isl = $('#sbIsland');
+  if (isl) isl.title = ok ? 'gost 运行中，点击查看主机指标' : 'gost 未运行，点击查看主机指标';
+  const set = (sel, val) => { const el = $(sel); if (el) el.textContent = val; };
+  set('#islCpu', (met.cpuPercent || 0).toFixed(0) + '%');
+  set('#islMem', (met.memPercent || 0).toFixed(0) + '%');
+  set('#islDisk', (met.diskPercent || 0).toFixed(0) + '%');
+  const nodes = ov.nodes || {};
+  set('#islNodes', `${nodes.enabled || 0}/${nodes.total || 0}`);
 }
 
 function renderHostWarn() {
@@ -412,63 +734,168 @@ function renderHostWarn() {
 }
 
 /* ---------------- 概览 ---------------- */
+const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function setHTML(el, html) {
+  if (!el) return false;
+  if (el._html === html) return false;
+  el._html = html;
+  el.innerHTML = html;
+  return true;
+}
+
 function renderOverview() {
   const ov = state.overview;
   if (!ov) return;
   const n = ov.nodes || {}, t = ov.today || {}, m = ov.month || {}, all = ov.total || {};
-  $('#statCards').innerHTML = `
-    ${metricCard('节点', `${n.enabled || 0}<small> / ${n.total || 0}</small>`, n.blocked ? `${n.blocked} 个已超限暂停` : '全部正常')}
-    ${metricCard('当前连接', String(n.currentConns || 0), `累计连接 ${n.totalConns || 0}`)}
-    ${metricCard('今日流量', fmtBytes((t.in || 0) + (t.out || 0)), `上行 ${fmtBytes(t.in)} · 下行 ${fmtBytes(t.out)}`)}
-    ${metricCard('本月流量', fmtBytes((m.in || 0) + (m.out || 0)), `上行 ${fmtBytes(m.in)} · 下行 ${fmtBytes(m.out)}`)}`;
-  $('#chartTotal').textContent = `累计 ${fmtBytes((all.in || 0) + (all.out || 0))}`;
+  const statHtml = `
+    <div class="card metric" data-spotlight>
+      <div class="k">节点</div>
+      <div class="v">${n.enabled || 0}<small> / ${n.total || 0}</small></div>
+      <div class="s">${n.blocked ? `${n.blocked} 个已超限暂停` : '全部正常'}</div>
+    </div>
+    <div class="card metric" data-spotlight>
+      <div class="k">当前连接</div>
+      <div class="v">${n.currentConns || 0}</div>
+      <div class="s">累计连接 ${n.totalConns || 0}</div>
+    </div>
+    <div class="card metric" data-spotlight>
+      <div class="k">今日流量</div>
+      <div class="v">${fmtBytes((t.in || 0) + (t.out || 0))}</div>
+      <div class="s">上行 ${fmtBytes(t.in)} · 下行 ${fmtBytes(t.out)}</div>
+    </div>
+    <div class="card metric" data-spotlight>
+      <div class="k">本月流量</div>
+      <div class="v">${fmtBytes((m.in || 0) + (m.out || 0))}</div>
+      <div class="s">上行 ${fmtBytes(m.in)} · 下行 ${fmtBytes(m.out)}</div>
+    </div>`;
+  setHTML($('#statCards'), statHtml);
+
+  const allSum = (all.in || 0) + (all.out || 0);
+  setHTML($('#chartTotal'), `累计 ${fmtBytes(allSum)}${ov.series && ov.series.length ? ' · 近 30 天' : ' · 暂无流量数据'}`);
 
   renderHostCards((ov.host && ov.host.metrics) || {});
+  renderTopNodes(ov.top || []);
 
   const series = (ov.series || []).slice(-30);
-  drawChart($('#chart'), series, { step: 86400 });
-
-  const top = ov.top || [];
-  if (!top.length) {
-    $('#topNodes').innerHTML = '<div class="empty">暂无数据，先添加一个节点</div>';
-  } else {
-    const max = Math.max(1, ...top.map(x => (x.in || 0) + (x.out || 0)));
-    $('#topNodes').innerHTML = `<div class="table-wrap"><table><thead><tr>
-      <th>节点</th><th>状态</th><th style="width:38%">用量</th><th class="right">本月流量</th>
-      </tr></thead><tbody>${top.map(x => {
-        const sum = (x.in || 0) + (x.out || 0);
-        const pct = Math.max(0, Math.round(sum / max * 100));
-        return `<tr>
-          <td>${esc(x.name)}</td>
-          <td>${x.enabled ? (x.blocked ? '<span class="status-inline"><span class="status-dot bad"></span>超限暂停</span>' : '<span class="status-inline"><span class="status-dot ok"></span>运行中</span>') : '<span class="status-inline"><span class="status-dot"></span>已停用</span>'}</td>
-          <td><div class="meter"><i style="width:${pct}%"></i></div></td>
-          <td class="right mono">${fmtBytes(sum)}</td></tr>`;
-      }).join('')}</tbody></table></div>`;
+  const host = $('#chartHost');
+  if (!host) return;
+  if (!series.length) {
+    host.innerHTML = '<div class="chart-empty"><span data-icon="activity"></span><p>暂无流量数据，节点产生流量后将在这里绘制曲线</p></div>';
+    renderIcons(host);
+    state.chart = null;
+    state._chartKey = '';
+    return;
+  }
+  const key = series.map(p => `${p.ts}:${p.in || 0}:${p.out || 0}`).join('|');
+  if (key === state._chartKey && host.querySelector('canvas')) return;
+  // 轮询时流量会持续变化：图表最多 30s 重绘一次，避免频繁重建 Canvas 与动画抖动
+  if (state._chartKey && host.querySelector('canvas') && Date.now() - (state._chartLast || 0) < 30000) return;
+  state._chartKey = key;
+  state._chartLast = Date.now();
+  host.innerHTML = '<canvas id="chart" class="chart-box" height="230" role="img" aria-label="近30天上行和下行流量趋势"></canvas>';
+  const canvas = host.querySelector('canvas');
+  const animate = !state._overviewSeen;
+  state._overviewSeen = true;
+  if (window.Advanced && Advanced.chart) {
+    state.chart = Advanced.chart.line(canvas, {
+      labels: series.map(p => fmtDay(p.ts)),
+      series: [
+        { name: '上行', data: series.map(p => p.in || 0) },
+        { name: '下行', data: series.map(p => p.out || 0) },
+      ],
+      format: v => fmtBytes(v),
+      yFormat: v => fmtBytes(v),
+      padding: { l: 68, r: 16, t: 14, b: 26 },
+      duration: 900,
+      animate,
+    });
   }
 }
 
-function metricCard(k, v, s) {
-  return `<div class="card metric"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s || ''}</div></div>`;
-}
-
-// 主机负载卡片：卡片内左侧文字、右侧状态条
 function renderHostCards(met) {
   const bars = [
-    { k: 'CPU 负载', v: (met.load1 || 0).toFixed(2), s: `${met.cpuCount || 0} 核 · 使用率 ${(met.cpuPercent || 0).toFixed(1)}%`, pct: met.cpuPercent || 0 },
-    { k: '内存', v: `${(met.memPercent || 0).toFixed(1)}%`, s: `${fmtBytes(met.memUsed)} / ${fmtBytes(met.memTotal)}`, pct: met.memPercent || 0 },
-    { k: '磁盘', v: `${(met.diskPercent || 0).toFixed(1)}%`, s: `${fmtBytes(met.diskUsed)} / ${fmtBytes(met.diskTotal)}`, pct: met.diskPercent || 0 },
+    { label: 'CPU', k: 'CPU 负载', v: (met.load1 || 0).toFixed(2), s: `${met.cpuCount || 0} 核 · 使用率 ${(met.cpuPercent || 0).toFixed(1)}%`, pct: Math.min(100, Math.max(0, met.cpuPercent || 0)) },
+    { label: 'MEM', k: '内存', v: `${(met.memPercent || 0).toFixed(1)}%`, s: `${fmtBytes(met.memUsed)} / ${fmtBytes(met.memTotal)}`, pct: Math.min(100, Math.max(0, met.memPercent || 0)) },
+    { label: 'DISK', k: '磁盘', v: `${(met.diskPercent || 0).toFixed(1)}%`, s: `${fmtBytes(met.diskUsed)} / ${fmtBytes(met.diskTotal)}`, pct: Math.min(100, Math.max(0, met.diskPercent || 0)) },
   ];
-  $('#hostCards').innerHTML = bars.map(b => {
+  const html = bars.map(b => {
     const cls = b.pct >= 90 ? 'bad' : b.pct >= 75 ? 'warn' : '';
-    return `<div class="card host-card">
+    return `<div class="card host-card" data-spotlight>
+      <div class="ring" data-pct="${b.pct}" style="--pct:0"><span><b>0%</b><small>${b.label}</small></span></div>
       <div class="host-text metric">
         <div class="k">${b.k}</div>
         <div class="v">${b.v}</div>
         <div class="s">${b.s}</div>
+        <div class="meter"><i class="${cls}" style="width:${b.pct}%"></i></div>
       </div>
-      <div class="host-bar"><div class="meter"><i class="${cls}" style="width:${Math.min(100, b.pct)}%"></i></div></div>
     </div>`;
   }).join('');
+  const box = $('#hostCards');
+  if (setHTML(box, html)) {
+    if (!state._ringsSeen) {
+      state._ringsSeen = true;
+      animateRings(box);
+    } else {
+      setRingsInstant(box);
+    }
+  }
+}
+
+function setRingsInstant(root) {
+  $$('.ring[data-pct]', root).forEach(el => {
+    const target = parseFloat(el.dataset.pct) || 0;
+    el.style.setProperty('--pct', target);
+    const label = el.querySelector('span b');
+    if (label) label.textContent = Math.round(target) + '%';
+  });
+}
+
+function animateRings(root) {
+  if (!root) return;
+  const reduce = reduceMotion();
+  $$('.ring[data-pct]', root).forEach(el => {
+    const target = parseFloat(el.dataset.pct) || 0;
+    const label = el.querySelector('span b');
+    if (reduce) {
+      el.style.setProperty('--pct', target);
+      if (label) label.textContent = Math.round(target) + '%';
+      return;
+    }
+    const start = performance.now();
+    const dur = 900;
+    const from = parseFloat(el.style.getPropertyValue('--pct')) || 0;
+    if (label) label.textContent = Math.round(from) + '%';
+    const step = now => {
+      const p = Math.min(1, (now - start) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      const val = from + (target - from) * e;
+      el.style.setProperty('--pct', val.toFixed(1));
+      if (label) label.textContent = Math.round(val) + '%';
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function renderTopNodes(top) {
+  const box = $('#topNodes');
+  if (!top.length) {
+    setHTML(box, '<div class="empty"><span class="empty-title">暂无数据</span><p>先添加一个节点，流量排行会显示在这里。</p></div>');
+    return;
+  }
+  const max = Math.max(1, ...top.map(x => (x.in || 0) + (x.out || 0)));
+  const html = `<div class="table-wrap"><table><thead><tr>
+    <th>节点</th><th>状态</th><th style="width:38%">用量</th><th class="right">本月流量</th>
+    </tr></thead><tbody>${top.map(x => {
+      const sum = (x.in || 0) + (x.out || 0);
+      const pct = Math.max(0, Math.round(sum / max * 100));
+      return `<tr>
+        <td>${esc(x.name)}</td>
+        <td>${x.enabled ? (x.blocked ? '<span class="status-inline"><span class="status-dot bad"></span>超限暂停</span>' : '<span class="status-inline"><span class="status-dot ok"></span>运行中</span>') : '<span class="status-inline"><span class="status-dot"></span>已停用</span>'}</td>
+        <td><div class="meter"><i style="width:${pct}%"></i></div></td>
+        <td class="right mono">${fmtBytes(sum)}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+  setHTML(box, html);
 }
 
 function statusTag(enabled, blocked) {
@@ -480,189 +907,7 @@ function statusTag(enabled, blocked) {
 function nodeStatusCell(n) {
   const blocked = n.live && n.live.quotaBlocked;
   const badge = (n.enabled && blocked) ? '<span class="status-inline"><span class="status-dot bad"></span>超限暂停</span>' : '';
-  return `<button class="node-toggle" data-act="toggle" data-id="${esc(n.id)}" role="switch" aria-checked="${!!n.enabled}" aria-label="${n.enabled ? '停用' : '启用'}${esc(n.name)}"><span class="toggle-track"></span></button>${badge}`;
-}
-
-/* 流量图表：翡翠上行、淡金下行 */
-function drawChart(canvas, points, opts) {
-  if (!canvas) return;
-  opts = opts || {};
-  drawChart._impl = drawChartImpl;
-  drawChartImpl(canvas, points, opts);
-  attachChartHover(canvas);
-}
-
-function drawChartImpl(canvas, points, opts) {
-  const dpr = window.devicePixelRatio || 1;
-  const w = canvas.clientWidth || 600;
-  const h = canvas.clientHeight || 240;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-
-  const css = getComputedStyle(document.documentElement);
-  const cAccent = css.getPropertyValue('--color-accent').trim() || '#1a1a1a';
-  const cTertiary = css.getPropertyValue('--color-text-tertiary').trim() || '#888';
-  const cBorderLight = css.getPropertyValue('--color-border-light').trim() || '#eee';
-  const cGold = css.getPropertyValue('--color-gold').trim() || cTertiary;
-  const cCross = css.getPropertyValue('--color-text-secondary').trim() || '#666';
-
-  const padL = 62, padR = 26, padT = 12, padB = 28;
-  const cw = w - padL - padR, ch = h - padT - padB;
-
-  canvas._chart = null;
-  if (!points.length) {
-    ctx.fillStyle = cTertiary;
-    ctx.font = '13px ' + css.getPropertyValue('--font-sans');
-    ctx.textAlign = 'center';
-    ctx.fillText('暂无流量数据', w / 2, h / 2);
-    return;
-  }
-
-  const max = Math.max(1, ...points.map(p => Math.max(p.in || 0, p.out || 0)));
-  const step = niceCeil(max / 4) || 1;
-  const niceMax = step * 4;
-
-  ctx.font = '11px ' + css.getPropertyValue('--font-mono');
-  ctx.textAlign = 'right';
-  for (let i = 0; i <= 4; i++) {
-    const y = padT + ch * i / 4;
-    ctx.strokeStyle = cBorderLight;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3, 5]);
-    ctx.beginPath();
-    ctx.moveTo(padL, y + 0.5);
-    ctx.lineTo(w - padR, y + 0.5);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = cTertiary;
-    ctx.fillText(fmtBytes(niceMax * (4 - i) / 4), padL - 10, y + 4);
-  }
-
-  const stepX = points.length > 1 ? cw / (points.length - 1) : 0;
-  const px = i => padL + stepX * i;
-  const py = v => padT + ch * (1 - (v || 0) / niceMax);
-
-  const smooth = pts => {
-    // Catmull-Rom 转贝塞尔，曲线顺滑
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-      ctx.bezierCurveTo(
-        p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6,
-        p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6,
-        p2[0], p2[1]);
-    }
-  };
-  const series = (key, color, alphaTop) => {
-    const pts = points.map((p, i) => [px(i), py(p[key])]);
-    // 渐变填充（上线性渐隐）
-    const grad = ctx.createLinearGradient(0, padT, 0, padT + ch);
-    grad.addColorStop(0, color + alphaTop);
-    grad.addColorStop(1, color + '00');
-    ctx.beginPath(); smooth(pts);
-    ctx.lineTo(px(points.length - 1), padT + ch); ctx.lineTo(padL, padT + ch); ctx.closePath();
-    ctx.fillStyle = grad; ctx.fill();
-    // 描边
-    ctx.beginPath(); smooth(pts);
-    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.shadowColor = color + '55'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
-    ctx.stroke();
-    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-    // 末端光点
-    const last = pts[pts.length - 1];
-    ctx.beginPath(); ctx.arc(last[0], last[1], 3, 0, Math.PI * 2);
-    ctx.fillStyle = color; ctx.fill();
-    ctx.beginPath(); ctx.arc(last[0], last[1], 6, 0, Math.PI * 2);
-    ctx.fillStyle = color + '30'; ctx.fill();
-  };
-  series('in', cAccent, '33');
-  series('out', cGold, '26');
-
-  ctx.textAlign = 'center';
-  ctx.fillStyle = cTertiary;
-  const ticks = Math.min(6, points.length);
-  for (let i = 0; i < ticks; i++) {
-    const idx = Math.round(i * (points.length - 1) / Math.max(1, ticks - 1));
-    ctx.fillText(opts.hourAxis ? fmtHour(points[idx].ts) : fmtDay(points[idx].ts), px(idx), h - 8);
-  }
-
-  canvas._chart = { points, px, py, padL, padT, padB, w, h, stepX,
-    bucket: opts.step || (points.length > 1 ? points[1].ts - points[0].ts : 86400),
-    hourAxis: !!opts.hourAxis, cAccent, cGold, cCross };
-}
-
-/* ---- hover 感应：竖直参考线 + 数据卡（触屏 touch 亦支持） ---- */
-function attachChartHover(canvas) {
-  if (canvas._hoverBound) return;
-  canvas._hoverBound = true;
-  const parent = canvas.parentElement;
-  if (!parent) return;
-  if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
-  let tip = parent.querySelector('.chart-tip');
-  if (!tip) {
-    tip = document.createElement('div');
-    tip.className = 'chart-tip hidden';
-    parent.appendChild(tip);
-  }
-  const overlay = (idx) => {
-    const st = canvas._chart;
-    if (!st) return;
-    drawChartImpl(canvas, st.points, { step: st.bucket, hourAxis: st.hourAxis });
-    if (idx == null) return;
-    const g = canvas.getContext('2d');
-    const dpr = window.devicePixelRatio || 1;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const p = st.points[idx], x = st.px(idx);
-    g.strokeStyle = st.cCross; g.globalAlpha = .45;
-    g.lineWidth = 1; g.setLineDash([4, 4]);
-    g.beginPath(); g.moveTo(x + .5, st.padT); g.lineTo(x + .5, st.h - st.padB); g.stroke();
-    g.setLineDash([]); g.globalAlpha = 1;
-    [[p.in, st.cAccent], [p.out, st.cGold]].forEach(([v, c]) => {
-      g.beginPath(); g.arc(x, st.py(v), 4.5, 0, Math.PI * 2);
-      g.fillStyle = c; g.fill();
-      g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.stroke();
-    });
-  };
-  const showAt = (clientX, clientY) => {
-    const st = canvas._chart;
-    if (!st || !st.points.length) return;
-    const rect = canvas.getBoundingClientRect();
-    const mx = clientX - rect.left;
-    let idx = st.stepX > 0 ? Math.round((mx - st.padL) / st.stepX) : 0;
-    idx = Math.max(0, Math.min(st.points.length - 1, idx));
-    overlay(idx);
-    const p = st.points[idx];
-    const label = st.hourAxis ? fmtHourTip(p.ts) : fmtDayTip(p.ts, st.bucket);
-    tip.innerHTML = `<div class="ct-date">${esc(label)}</div>
-      <div class="ct-row"><i style="background:var(--color-accent)"></i>上行 <b>${fmtBytes(p.in || 0)}</b></div>
-      <div class="ct-row"><i style="background:var(--color-gold)"></i>下行 <b>${fmtBytes(p.out || 0)}</b></div>
-      <div class="ct-row ct-total">合计 <b>${fmtBytes((p.in || 0) + (p.out || 0))}</b></div>`;
-    tip.classList.remove('hidden');
-    const tw = tip.offsetWidth, th = tip.offsetHeight;
-    let left = st.px(idx) + 14;
-    if (left + tw > st.w - 4) left = st.px(idx) - tw - 14;
-    if (left < 4) left = 4;
-    let top = clientY - rect.top - th - 12;
-    if (top < 0) top = clientY - rect.top + 18;
-    tip.style.left = left + 'px';
-    tip.style.top = top + 'px';
-  };
-  const clear = () => {
-    tip.classList.add('hidden');
-    overlay(null);
-  };
-  canvas.addEventListener('mousemove', ev => showAt(ev.clientX, ev.clientY));
-  canvas.addEventListener('mouseleave', clear);
-  canvas.addEventListener('touchstart', ev => {
-    const t = ev.touches[0]; if (t) showAt(t.clientX, t.clientY);
-  }, { passive: true });
-  canvas.addEventListener('touchmove', ev => {
-    const t = ev.touches[0]; if (t) showAt(t.clientX, t.clientY);
-  }, { passive: true });
-  canvas.addEventListener('touchend', () => setTimeout(clear, 1200));
+  return `<button class="node-toggle" type="button" data-act="toggle" data-id="${esc(n.id)}" role="switch" aria-checked="${!!n.enabled}" aria-label="${n.enabled ? '停用' : '启用'}${esc(n.name)}"><span class="toggle-track"></span></button>${badge}`;
 }
 
 function fmtHour(ts) {
@@ -678,7 +923,6 @@ function fmtDayTip(ts, bucket) {
   const day = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
   return bucket >= 86400 ? `${day} 全天` : `${day} ${String(d.getHours()).padStart(2, '0')}:00 时段`;
 }
-
 function niceCeil(v) {
   if (v <= 0) return 0;
   const exp = Math.floor(Math.log10(v));
@@ -690,34 +934,37 @@ function niceCeil(v) {
 
 /* ---------------- 节点列表 ---------------- */
 function renderNodes() {
-  closeAllDropdowns();
   const wrap = $('#nodeTable');
   const nodes = state.nodes;
   const active = nodes.filter(n => n.enabled && !(n.live && n.live.quotaBlocked)).length;
-  $('#nodesSummary').textContent = `${nodes.length} 个节点 · ${active} 个已启用 · 本月 ${fmtBytes(nodes.reduce((sum, n) => sum + (n.monthIn || 0) + (n.monthOut || 0), 0))}`;
+  const monthSum = nodes.reduce((sum, n) => sum + (n.monthIn || 0) + (n.monthOut || 0), 0);
+  setHTML($('#nodesSummary'), `${nodes.length} 个节点 · ${active} 个已启用 · 本月 ${fmtBytes(monthSum)}`);
   if (!nodes.length) {
-    wrap.innerHTML = '<div class="empty"><span class="empty-title">暂无节点</span><p>添加第一个节点，开始中转。</p><button class="btn secondary" data-act="add">添加节点</button></div>';
+    const changed = setHTML(wrap, `<div class="empty"><span data-icon="server"></span><span class="empty-title">暂无节点</span><p>添加第一个节点，开始中转。</p><button class="btn secondary sm" data-act="add" type="button"><span data-icon="plus"></span>添加节点</button></div>`);
+    if (changed) UI.bindAll(wrap);
     return;
   }
-  wrap.innerHTML = `<table>
+  const html = `<table>
     <thead><tr><th>节点名称 / 落地机</th><th>监听端口</th><th>本月用量 / 配额</th><th>状态</th><th class="right">操作</th></tr></thead>
     <tbody>${nodes.map(n => `<tr>
-      <td><button class="node-select" data-act="detail" data-id="${esc(n.id)}" aria-label="查看${esc(n.name)}详情">${icon('server')}<span><b>${esc(n.name)}</b><small>${esc(n.protocol || 'TCP')}${n.mode === 'gost' ? ' · GOST' : ''}${n.udp ? ' · TCP+UDP' : ''} / ${n.mode === 'reality' ? '本机 sing-box' : (n.mode === 'gost' && n.gostLocal ? '本机落地' : `${esc(n.targetHost)}:${n.targetPort}`)}</small></span></button></td>
+      <td><button class="node-select" type="button" data-act="detail" data-id="${esc(n.id)}" aria-label="查看${esc(n.name)}详情"><span class="node-ico">${icon('server')}</span><span><b>${esc(n.name)}</b><small>${esc(n.protocol || 'TCP')}${n.mode === 'gost' ? ' · GOST' : ''}${n.udp ? ' · TCP+UDP' : ''} / ${n.mode === 'reality' ? '本机 sing-box' : (n.mode === 'gost' && n.gostLocal ? '本机落地' : `${esc(n.targetHost)}:${n.targetPort}`)}</small></span></button></td>
       <td class="mono">${n.listenPort}</td>
       <td class="node-quota"><span class="mono">${fmtBytes((n.monthIn || 0) + (n.monthOut || 0))}</span>${quotaCell(n)}</td>
-      <td class="node-status-cell">${nodeStatusCell(n)}</td>
+      <td><div class="node-status-cell">${nodeStatusCell(n)}</div></td>
       <td class="ops right"><div class="dropdown">
-        <button class="btn ghost sm dropdown-toggle" data-act="menu" data-id="${esc(n.id)}" aria-label="${esc(n.name)}的操作" aria-expanded="false">操作${icon('chevron', 'sm')}</button>
-        <div class="dropdown-menu">
-          <button data-act="copy" data-id="${esc(n.id)}">${icon('copy')}复制链接</button>
-          <button data-act="sub" data-id="${esc(n.id)}">${icon('rss')}订阅</button>
-          <button data-act="detail" data-id="${esc(n.id)}">${icon('qr')}详情</button>
-          <button data-act="edit" data-id="${esc(n.id)}">${icon('edit')}编辑</button>
-          <button data-act="toggle" data-id="${esc(n.id)}">${icon('power')}${n.enabled ? '停用' : '启用'}</button>
-          <button data-act="del" data-id="${esc(n.id)}" class="danger">${icon('trash')}删除</button>
+        <button class="btn ghost sm dropdown-toggle" type="button" data-act="menu" data-id="${esc(n.id)}" aria-label="${esc(n.name)}的操作" aria-expanded="false" aria-haspopup="menu">操作${icon('chevron', 'sm')}</button>
+        <div class="dropdown-menu" role="menu">
+          <button type="button" data-act="copy" data-id="${esc(n.id)}">${icon('copy')}复制链接</button>
+          <button type="button" data-act="sub" data-id="${esc(n.id)}">${icon('rss')}订阅</button>
+          <button type="button" data-act="detail" data-id="${esc(n.id)}">${icon('qr')}详情</button>
+          <button type="button" data-act="edit" data-id="${esc(n.id)}">${icon('edit')}编辑</button>
+          <button type="button" data-act="toggle" data-id="${esc(n.id)}">${icon('power')}${n.enabled ? '停用' : '启用'}</button>
+          <div class="menu-sep"></div>
+          <button type="button" data-act="del" data-id="${esc(n.id)}" class="danger">${icon('trash')}删除</button>
         </div>
       </div></td>
     </tr>`).join('')}</tbody></table>`;
+  if (setHTML(wrap, html)) UI.bindAll(wrap);
 }
 
 function quotaCell(n) {
@@ -735,43 +982,12 @@ async function nodeTableClick(e) {
   const btn = e.target.closest('button[data-act]');
   if (!btn) return;
   const id = btn.dataset.id;
-  if (btn.dataset.act === 'add') { openNodeForm(null); return; }
-  // 下拉菜单开合
-  if (btn.dataset.act === 'menu') {
-    e.stopPropagation();
-    const dd = btn.closest('.dropdown');
-    const wasOpen = dd.classList.contains('open');
-    closeAllDropdowns();
-    if (!wasOpen) {
-      dd.classList.add('open');
-      btn.setAttribute('aria-expanded', 'true');
-      const menu = dd.querySelector('.dropdown-menu') || menuHome.get(dd);
-      // 祖先 backdrop-filter 会劫持 fixed 坐标系 → 临时挂到 body
-      if (menu && menu.parentElement !== document.body) {
-        menuHome.set(dd, menu);
-        document.body.appendChild(menu);
-      }
-      const rect = btn.getBoundingClientRect();
-      menu.style.display = 'flex';
-      menu.style.left = '0px'; menu.style.top = '0px';
-      const mr = menu.getBoundingClientRect();
-      const mw = mr.width || 176;
-      const mh = mr.height || 0;
-      let left = rect.right - mw;
-      if (left < 8) left = 8;
-      if (left + mw > window.innerWidth - 8) left = window.innerWidth - mw - 8;
-      let top = rect.bottom + 6;
-      if (top + mh > window.innerHeight - 8) top = Math.max(8, rect.top - mh - 6);
-      menu.style.left = Math.round(left) + 'px';
-      menu.style.top = Math.round(top) + 'px';
-    }
-    return;
-  }
-
+  const act = btn.dataset.act;
+  if (act === 'add') { openNodeForm(null); return; }
+  if (act === 'menu') return; // 由 Atlas UI dropdown 处理开合
   const node = state.nodes.find(x => x.id === id);
   if (!node) return;
-  closeAllDropdowns();
-  switch (btn.dataset.act) {
+  switch (act) {
     case 'copy': {
       const r = await api(`api/nodes/${id}/link`).catch(err => { toast(err.message, 'err'); return null; });
       if (r && r.url) copyText(r.url);
@@ -800,69 +1016,105 @@ async function nodeTableClick(e) {
 $('#nodeTable').addEventListener('click', nodeTableClick);
 document.body.addEventListener('click', e => { if (e.target.closest('body > .dropdown-menu')) nodeTableClick(e); });
 $('#addNodeBtn').onclick = () => openNodeForm(null);
-
-// 点击表格以外区域时关闭所有下拉菜单
-const menuHome = new WeakMap();   // dd -> 其原始菜单节点
 function closeAllDropdowns() {
+  $$('.dropdown-menu.open').forEach(m => m.classList.remove('open'));
   $$('.dropdown.open').forEach(d => {
     d.classList.remove('open');
     d.querySelector('.dropdown-toggle')?.setAttribute('aria-expanded', 'false');
   });
-  // 归还所有被提到 body 的菜单，避免节点堆积
-  document.body.querySelectorAll(':scope > .dropdown-menu').forEach(m => {
-    m.remove();
-  });
 }
-document.addEventListener('click', closeAllDropdowns);
-// 滚动/缩放时菜单（fixed 定位）会脱离按钮，直接关闭
-window.addEventListener('resize', closeAllDropdowns);
-window.addEventListener('scroll', closeAllDropdowns, true);
-// 顶栏磨砂仅在滚动后出现
-const onScrollShade = () => {
-  const y = (document.querySelector('main')?.scrollTop ?? window.scrollY) || window.scrollY;
-  document.body.classList.toggle('scrolled', y > 4);
-};
-window.addEventListener('scroll', onScrollShade, true);
-onScrollShade();
 
 /* ---------------- 弹窗 ---------------- */
 let modalPreviousFocus = null;
+function dialogEl() {
+  const sub = $('#subModal');
+  return (sub && !sub.classList.contains('hidden')) ? sub : $('#modal');
+}
+function anyDialogOpen() {
+  return ['#modal', '#subModal'].some(sel => { const m = $(sel); return m && !m.classList.contains('hidden'); });
+}
+function moveSheetHome() {
+  const sheet = document.getElementById('sysSettingsSheet');
+  const host = document.getElementById('sysSettingsHost');
+  if (sheet && host && sheet.parentNode !== host) host.appendChild(sheet);
+}
+function closeDialog(m) {
+  if (!m || m.classList.contains('hidden')) return;
+  const isBase = m.id === 'modal';
+  if (isBase) {
+    moveSheetHome();
+    state.sysSheetOpen = false;
+    const sub = $('#subModal'); if (sub) { sub.inert = false; if (!sub.classList.contains('hidden')) { sub.classList.add('hidden'); sub.innerHTML = ''; } }
+  } else {
+    const base = $('#modal'); if (base) base.inert = false;
+  }
+  m.classList.add('hidden');
+  m.innerHTML = '';
+  m.removeAttribute('aria-label');
+  m.inert = false;
+  m.onclick = null;
+  if (!anyDialogOpen() && $('#app')) $('#app').inert = false;
+  if (modalPreviousFocus?.isConnected) { try { modalPreviousFocus.focus(); } catch (e) {} }
+}
+function closeModal() {
+  const sub = $('#subModal'), base = $('#modal');
+  if (sub && !sub.classList.contains('hidden')) return closeDialog(sub);
+  if (base && !base.classList.contains('hidden')) return closeDialog(base);
+}
 function openModal(html, wide) {
-  const m = $('#modal');
+  const base = $('#modal'), sub = $('#subModal');
+  if (!base) return;
+  const baseOpen = !base.classList.contains('hidden');
+  const useSub = baseOpen && state.sysSheetOpen && sub;
+  const m = useSub ? sub : base;
   if (m.classList.contains('hidden')) modalPreviousFocus = document.activeElement;
-  m.innerHTML = `<div class="modal-box${wide ? ' wide' : ''}">${html}</div>`;
+  if (!useSub) { if (baseOpen) { moveSheetHome(); state.sysSheetOpen = false; } }
+  const box = document.createElement('div');
+  box.className = 'modal-box' + (wide ? ' wide' : '');
+  box.setAttribute('tabindex', '-1');
+  box.innerHTML = html;
+  m.innerHTML = '';
+  m.appendChild(box);
   m.classList.remove('hidden');
   m.setAttribute('role', 'dialog');
   m.setAttribute('aria-modal', 'true');
-  m.setAttribute('aria-label', m.querySelector('h2')?.textContent || '详情');
+  m.setAttribute('aria-label', box.querySelector('h2')?.textContent || '详情');
   m.onclick = e => { if (e.target === m) closeModal(); };
-  renderIcons(m);
-  $('#app').inert = true;
-  m.querySelector('.modal-close')?.setAttribute('aria-label', '关闭弹窗');
-  m.querySelector('button, input, select, textarea')?.focus();
+  UI.bindAll(box);
+  $$('.modal-close', box).forEach(b => b.setAttribute('aria-label', '关闭弹窗'));
+  $$('.modal-close, [data-close]', box).forEach(b => b.addEventListener('click', () => closeModal()));
+  if ($('#app')) $('#app').inert = true;
+  if (useSub) base.inert = true;
+  else if (sub) sub.inert = false;
+  requestAnimationFrame(() => { try { box.focus({ preventScroll: true }); } catch (e) {} });
 }
 // 自定义确认弹窗（替代浏览器原生 confirm）：返回 Promise<boolean>
 function uiConfirm(message, { title = '确认操作', okText = '确定', danger = false } = {}) {
   return new Promise(resolve => {
-    const m = $('#modal');
+    const base = $('#modal'), sub = $('#subModal');
+    const useSub = base && !base.classList.contains('hidden') && state.sysSheetOpen && sub;
+    const m = useSub ? sub : base;
+    if (!m) return resolve(false);
     const wasHidden = m.classList.contains('hidden');
     if (wasHidden) modalPreviousFocus = document.activeElement;
-    m.innerHTML = `<div class="modal-box confirm-box">
+    m.innerHTML = `<div class="modal-box confirm-box" tabindex="-1">
       <h2>${esc(title)}</h2>
       <p class="confirm-msg">${esc(message).replace(/\n/g, '<br>')}</p>
       <div class="confirm-actions">
-        <button class="btn secondary sm" data-r="0">取消</button>
-        <button class="btn ${danger ? 'danger' : ''} sm" data-r="1">${esc(okText)}</button>
+        <button class="btn secondary sm" data-r="0" type="button">取消</button>
+        <button class="btn ${danger ? 'danger' : ''} sm" data-r="1" type="button">${esc(okText)}</button>
       </div>
     </div>`;
     m.classList.remove('hidden');
     m.setAttribute('role', 'dialog');
     m.setAttribute('aria-modal', 'true');
+    m.setAttribute('aria-label', title);
     const done = v => {
-      m.classList.add('hidden'); m.innerHTML = '';
-      if ($('#app')) $('#app').inert = false;
-      if (wasHidden && modalPreviousFocus?.isConnected) modalPreviousFocus.focus();
-      m.onclick = null;
+      m.classList.add('hidden'); m.innerHTML = ''; m.onclick = null; m.removeAttribute('aria-label'); m.inert = false;
+      if (useSub) { if (base) base.inert = false; }
+      else { moveSheetHome(); state.sysSheetOpen = false; if (sub) { sub.inert = false; if (!sub.classList.contains('hidden')) { sub.classList.add('hidden'); sub.innerHTML = ''; } } }
+      if (!anyDialogOpen() && $('#app')) $('#app').inert = false;
+      if (wasHidden && modalPreviousFocus?.isConnected) { try { modalPreviousFocus.focus(); } catch (e) {} }
       resolve(v);
     };
     m.onclick = e => {
@@ -872,7 +1124,65 @@ function uiConfirm(message, { title = '确认操作', okText = '确定', danger 
     };
     m.querySelector('[data-r="1"]').focus();
     if ($('#app')) $('#app').inert = true;
+    if (useSub) base.inert = true;
   });
+}
+
+// 系统设置（面板访问 / 服务器地址 / 账号安全 / gost 进程 / 数据备份）以模态框承载
+async function openSystemSettingsModal(tab) {
+  const sheet = document.getElementById('sysSettingsSheet');
+  if (!sheet) return;
+  const sub = $('#subModal');
+  if (sub && !sub.classList.contains('hidden')) closeDialog(sub);
+  const tabs = [
+    ['access', '面板访问'],
+    ['host', '服务器地址'],
+    ['security', '账号安全'],
+    ['gost', 'gost 进程'],
+    ['backup', '数据备份'],
+  ];
+  const html = `<div class="sys-settings-modal">
+    <div class="modal-head">
+      <div><h2>系统设置</h2><div class="sys-modal-desc">面板访问、服务器地址、账号安全、gost 进程与数据备份</div></div>
+      <button class="modal-close" type="button" aria-label="关闭弹窗">×</button>
+    </div>
+    <div class="tabs raised sys-sheet-tabs" id="sysSheetTabs" role="tablist">
+      ${tabs.map(([id, label]) => `<button type="button" role="tab" data-sys-tab="${id}">${label}</button>`).join('')}
+    </div>
+    <div id="sysSheetSlot" class="sys-sheet-slot"></div>
+  </div>`;
+  openModal(html, true);
+  const box = dialogEl().querySelector('.modal-box');
+  const slot = box.querySelector('#sysSheetSlot');
+  if (slot) slot.appendChild(sheet);
+  state.sysSheetOpen = true;
+  dialogEl().setAttribute('aria-label', '系统设置');
+  const showTab = name => {
+    $$('#sysSheetTabs button').forEach(b => {
+      const on = b.dataset.sysTab === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $$('.sys-pane', sheet).forEach(p => { p.hidden = p.dataset.sysPane !== name; });
+    const tabsEl = $('#sysSheetTabs');
+    if (tabsEl) positionTabsFluid(tabsEl, !!tabsEl._fluidBlob);
+  };
+  $$('#sysSheetTabs button').forEach(b => {
+    b.addEventListener('click', () => showTab(b.dataset.sysTab));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const list = $$('#sysSheetTabs button');
+      const i = list.indexOf(b);
+      const next = list[(i + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length];
+      if (next) { next.focus(); showTab(next.dataset.sysTab); }
+    });
+  });
+  bindTabsFluid($('#sysSheetTabs'));
+  showTab(tab || 'access');
+  // 拉取最新数据并刷新表单 / 两步验证状态
+  await loadSystem();
+  refresh2FAState();
 }
 
 // 修改密码弹窗（从右上角用户菜单打开）
@@ -896,7 +1206,6 @@ async function openPasswordModal() {
     </div>`);
   const close = () => closeModal();
   $('#pwCancelBtn').onclick = close;
-  $('#modal').querySelector('.modal-close').onclick = close;
   const submit = async () => {
     const btn = $('#pwSubmitBtn'); btn.disabled = true;
     try {
@@ -976,7 +1285,6 @@ function render2FAStatus(st) {
       <div class="k">账号</div><div class="v mono">${esc(st.account || '')}</div>
     </div>
     ${st.enabled ? managePanel : enablePanel}`);
-  $('#modal').querySelector('.modal-close').onclick = () => closeModal();
   if (st.enabled) {
     $('#tfaRegenBtn').onclick = render2FARegen;
     $('#tfaDisableBtn').onclick = render2FADisable;
@@ -1020,8 +1328,7 @@ function render2FASetup(r) {
     </div>
     <div id="tfaErr" class="notice err hidden"></div>
     <div class="btn-group"><button class="btn sm" id="tfaEnableBtn">启用两步验证</button></div>`);
-  $('#modal').querySelector('.modal-close').onclick = () => closeModal();
-  renderIcons($('#modal'));
+  renderIcons(dialogEl());
   $('#tfaCopySecret').onclick = () => copyText(r.secret);
   $('#tfaEnableBtn').onclick = enable2FA;
   $('#tfaCode').addEventListener('keydown', e => { if (e.key === 'Enter') enable2FA(); });
@@ -1055,8 +1362,7 @@ function renderRecoveryCodes(codes, title) {
       <button class="btn secondary sm" id="tfaCopyCodes"><span data-icon="copy"></span>复制全部</button>
       <button class="btn sm" id="tfaSavedBtn">我已保存</button>
     </div>`);
-  $('#modal').querySelector('.modal-close').onclick = () => closeModal();
-  renderIcons($('#modal'));
+  renderIcons(dialogEl());
   $('#tfaCopyCodes').onclick = () => copyText(codes.join('\n'));
   $('#tfaSavedBtn').onclick = () => closeModal();
 }
@@ -1069,7 +1375,6 @@ function render2FADisable() {
     <div class="field"><label for="tfaCode">动态验证码 / 恢复码</label><input id="tfaCode" inputmode="numeric" maxlength="20" autocomplete="one-time-code" placeholder="123456"></div>
     <div id="tfaErr" class="notice err hidden"></div>
     <div class="btn-group"><button class="btn danger sm" id="tfaDisableSubmit">确认停用</button></div>`);
-  $('#modal').querySelector('.modal-close').onclick = () => closeModal();
   const submit = async () => {
     const btn = $('#tfaDisableSubmit');
     btn.disabled = true;
@@ -1099,7 +1404,6 @@ function render2FARegen() {
     <div class="field"><label for="tfaCode">动态验证码 / 恢复码</label><input id="tfaCode" inputmode="numeric" maxlength="20" autocomplete="one-time-code" placeholder="123456"></div>
     <div id="tfaErr" class="notice err hidden"></div>
     <div class="btn-group"><button class="btn sm" id="tfaRegenSubmit">生成新恢复码</button></div>`);
-  $('#modal').querySelector('.modal-close').onclick = () => closeModal();
   const submit = async () => {
     const btn = $('#tfaRegenSubmit');
     btn.disabled = true;
@@ -1124,7 +1428,6 @@ async function openAboutModal() {
   openModal(`
     <div class="modal-head"><h2>关于</h2><button class="modal-close" aria-label="关闭">×</button></div>
     <div class="kv" id="aboutInfo"><div class="k">加载中…</div><div class="v">—</div></div>`);
-  $('#modal').querySelector('.modal-close').onclick = () => closeModal();
   try {
     const [sys, st] = await Promise.all([api('api/system'), api('api/settings')]);
     const p = sys.panel || {};
@@ -1137,14 +1440,6 @@ async function openAboutModal() {
       <div class="k">面板账号</div><div class="v mono">${esc(st.username || 'admin')}</div>
       <div class="k">项目地址</div><div class="v"><a href="https://github.com/baiduxc/Gost-webui" target="_blank" rel="noopener noreferrer">github.com/baiduxc/Gost-webui</a></div>`;
   } catch (e) { toast(e.message, 'err'); }
-}
-
-function closeModal() {
-  if ($('#modal').classList.contains('hidden')) return;
-  $('#modal').classList.add('hidden');
-  $('#modal').innerHTML = '';
-  $('#app').inert = false;
-  if (modalPreviousFocus?.isConnected) modalPreviousFocus.focus();
 }
 
 /* ---------------- 添加/编辑节点 ---------------- */
@@ -1215,7 +1510,6 @@ async function openNodeForm(node) {
   const transportOpts = GOST_TRANSPORTS.map(x => `<option value="${x.value}"${gt === x.value ? ' selected' : ''}>${x.label}</option>`).join('');
 
   openModal(`
-    <button class="modal-close" onclick="closeModal()">×</button>
     <h2>${isEdit ? '编辑节点' : '添加节点'}</h2>
 
     <div class="tabs" id="nodeModeTabs" style="margin-bottom:16px">
@@ -1439,7 +1733,7 @@ async function openNodeForm(node) {
     </div>
 
     <div class="modal-actions">
-      <button class="btn secondary" onclick="closeModal()">取消</button>
+      <button class="btn secondary" type="button" data-close>取消</button>
       <button class="btn" id="saveNodeBtn">${isEdit ? '保存修改' : '创建节点'}</button>
     </div>
   `, true);
@@ -1703,16 +1997,19 @@ async function openLinkModal(node) {
   const gostNative = node.mode === 'gost' && !(['ss'].includes(node.gostProtocol || 'ss') && (node.gostTransport || 'tcp') === 'tcp');
   const shownHost = r.host && r.host.includes(':') ? `[${r.host}]` : r.host;
   openModal(`
-    <button class="modal-close" onclick="closeModal()">×</button>
+    <button class="modal-close" type="button">×</button>
     <h2>客户端链接 · ${esc(node.name)}</h2>
     ${state.publicHostPrivate ? `<div class="notice warn">当前服务器地址 ${esc(r.host)} 是内网地址，客户端无法连接，请到「系统设置」填写公网 IP 或域名。</div>` : ''}
     <div class="notice">${gostNative ? '把下面地址用作 GOST 客户端的上游节点（<span class="mono">gost -F 地址</span>）' : '把下面链接导入兼容客户端'}，连接地址为本服务器 <b>${esc(shownHost)}:${r.port}</b>。</div>
     <div class="code-box" id="linkText">${esc(r.url)}</div>
-    <div style="display:flex;gap:24px;margin-top:24px;align-items:flex-start;flex-wrap:wrap">
-      <button class="btn" id="copyLinkBtn">${icon('copy')} 复制链接</button>
+    <div class="link-grid">
+      <div>
+        <button class="btn glow-btn" id="copyLinkBtn" type="button">${icon('copy')} 复制链接</button>
+        <div class="hint" style="margin-top:8px">复制后粘贴到客户端</div>
+      </div>
       <div>
         <div class="qr"><img src="${BASE}api/nodes/${node.id}/qrcode?t=${Date.now()}" alt="二维码"></div>
-        <div class="hint" style="text-align:center">扫码导入</div>
+        <div class="hint" style="text-align:center;margin-top:6px">扫码导入</div>
       </div>
     </div>
     ${node.mode === 'gost' ? '<div id="deployBox"></div>' : ''}
@@ -1748,23 +2045,23 @@ async function renderDeploy(node, sel) {
 
     <div class="hint" style="margin-top:16px">① 安装 GOST · 方式一：下载预编译二进制（自动识别架构）</div>
     <pre class="code-box command-block"><code>${esc(d.installBinaryCmd)}</code></pre>
-    <button class="btn secondary sm" id="copyInstallBinBtn" style="margin-top:8px">${icon('copy')} 复制</button>
+    <button class="btn secondary sm" type="button" id="copyInstallBinBtn" style="margin-top:8px">${icon('copy')} 复制</button>
 
     <div class="hint" style="margin-top:16px">① 安装 GOST · 方式二：官方安装脚本</div>
     <pre class="code-box command-block"><code>${esc(d.installScriptCmd)}</code></pre>
-    <button class="btn secondary sm" id="copyInstallScriptBtn" style="margin-top:8px">${icon('copy')} 复制</button>
+    <button class="btn secondary sm" type="button" id="copyInstallScriptBtn" style="margin-top:8px">${icon('copy')} 复制</button>
 
     <div class="hint" style="margin-top:16px">② 保存代理服务配置到 ${esc(d.confPath)}</div>
     <pre class="code-box command-block"><code>${esc(d.saveCommand)}</code></pre>
-    <button class="btn secondary sm" id="copySaveBtn" style="margin-top:8px">${icon('copy')} 复制</button>
+    <button class="btn secondary sm" type="button" id="copySaveBtn" style="margin-top:8px">${icon('copy')} 复制</button>
 
     <div class="hint" style="margin-top:16px">③ 注册为 systemd 后台服务（自动后台运行 + 开机自启）</div>
     <pre class="code-box command-block"><code>${esc(d.serviceCommand)}</code></pre>
-    <button class="btn secondary sm" id="copyServiceBtn" style="margin-top:8px">${icon('copy')} 复制</button>
+    <button class="btn secondary sm" type="button" id="copyServiceBtn" style="margin-top:8px">${icon('copy')} 复制</button>
 
     <div class="hint" style="margin-top:16px">（可选）前台临时运行，用于快速测试</div>
     <pre class="code-box command-block"><code>${esc(d.runCommand)}</code></pre>
-    <button class="btn secondary sm" id="copyRunBtn" style="margin-top:8px">${icon('copy')} 复制</button>
+    <button class="btn secondary sm" type="button" id="copyRunBtn" style="margin-top:8px">${icon('copy')} 复制</button>
   `;
   $('#copyInstallBinBtn').onclick = () => copyText(d.installBinaryCmd);
   $('#copyInstallScriptBtn').onclick = () => copyText(d.installScriptCmd);
@@ -1775,15 +2072,16 @@ async function renderDeploy(node, sel) {
 
 async function openDetail(node) {
   openModal(`
-    <button class="modal-close" onclick="closeModal()">×</button>
+    <button class="modal-close" type="button">×</button>
     <h2>${esc(node.name)}</h2>
     <div id="detailBody"><div class="loading">加载中…</div></div>
     <div class="modal-actions">
-      <button class="btn secondary" id="d-reset">重置流量</button>
-      <button class="btn secondary" id="d-edit">编辑</button>
-      <button class="btn" id="d-copy">复制链接</button>
+      <button class="btn secondary" id="d-reset" type="button"><span data-icon="reset"></span>重置流量</button>
+      <button class="btn secondary" id="d-edit" type="button"><span data-icon="edit"></span>编辑</button>
+      <button class="btn" id="d-copy" type="button"><span data-icon="copy"></span>复制链接</button>
     </div>
   `, true);
+  UI.bindAll(dialogEl());
   $('#d-edit').onclick = () => openNodeForm(node);
   $('#d-copy').onclick = async () => {
     const r = await api(`api/nodes/${node.id}/link`).catch(e => { toast(e.message, 'err'); return null; });
@@ -1800,7 +2098,6 @@ async function openDetail(node) {
   };
 
   const body = $('#detailBody');
-  const lv = node.live || {};
   const loadStats = async (range) => {
     range = range || '7d';
     const r = await api(`api/nodes/${node.id}/stats?range=${range}`).catch(e => { toast(e.message, 'err'); return null; });
@@ -1814,8 +2111,8 @@ async function openDetail(node) {
          ${live.quotaBlocked ? ' · <span class="error-text">已超限暂停</span>' : ''}</div>`
       : '<span class="tertiary">未启用流量配额</span>';
     body.innerHTML = `
-      <div class="kv" style="margin-bottom:24px">
-        <div class="k">状态</div><div class="v">${statusTag(node.enabled, live.quotaBlocked)}</div>
+      <div class="kv" style="margin-bottom:22px">
+        <div class="k">状态</div><div class="v">${statusTag(node.enabled, live.quotaBlocked) || '<span class="status-inline"><span class="status-dot ok"></span>运行中</span>'}</div>
         <div class="k">落地机</div><div class="v mono">${node.mode === 'reality' ? '本机 sing-box（REALITY）' : (node.mode === 'gost' && node.gostLocal ? '本机直出' : `${esc(node.targetHost)}:${node.targetPort}`)} · ${esc(node.protocol)}</div>
         <div class="k">监听端口</div><div class="v mono">${node.listenPort}${node.udp ? ' · 附加 UDP' : ''}</div>
         <div class="k">连接数</div><div class="v">当前 ${live.currentConns || 0} · 累计 ${live.totalConns || 0}</div>
@@ -1825,20 +2122,37 @@ async function openDetail(node) {
         <div class="k">流量配额</div><div class="v">${quotaHtml}</div>
       </div>
       <div class="card-head">
-        <div><h2 style="font-size:15px">流量曲线</h2></div>
-        <div class="tabs">
-          <button data-range="24h" class="${range === '24h' ? 'active' : ''}">24 小时</button>
-          <button data-range="7d" class="${range === '7d' ? 'active' : ''}">7 天</button>
-          <button data-range="30d" class="${range === '30d' ? 'active' : ''}">30 天</button>
+        <div><h2 style="font-size:15px">流量曲线</h2><div class="desc">悬停查看每一天的上行与下行</div></div>
+        <div class="tabs" id="detailTabs">
+          <button type="button" data-range="24h" class="${range === '24h' ? 'active' : ''}">24 小时</button>
+          <button type="button" data-range="7d" class="${range === '7d' ? 'active' : ''}">7 天</button>
+          <button type="button" data-range="30d" class="${range === '30d' ? 'active' : ''}">30 天</button>
         </div>
       </div>
       <div class="chart-wrap">
-        <canvas id="detailChart" height="130" style="width:100%"></canvas>
+        <canvas id="detailChart" class="chart-box" style="width:100%" role="img" aria-label="节点流量曲线"></canvas>
       </div>
       ${node.mode === 'gost' ? '<div id="detailDeploy"></div>' : ''}`;
-    drawChart($('#detailChart'), r.points || [], { step: r.step, hourAxis: range === '24h' });
+    const pts = r.points || [];
+    const cv = $('#detailChart');
+    if (!pts.length) {
+      cv.replaceWith(Object.assign(document.createElement('div'), { className: 'chart-empty', innerHTML: '<span data-icon="activity"></span><p>该时间范围内暂无流量数据</p>' }));
+      renderIcons(body);
+    } else if (window.Advanced && Advanced.chart) {
+      Advanced.chart.line(cv, {
+        labels: pts.map(p => range === '24h' ? fmtHour(p.ts) : fmtDay(p.ts)),
+        series: [
+          { name: '上行', data: pts.map(p => p.in || 0) },
+          { name: '下行', data: pts.map(p => p.out || 0) },
+        ],
+        format: v => fmtBytes(v),
+        yFormat: v => fmtBytes(v),
+        padding: { l: 68, r: 16, t: 14, b: 26 },
+        duration: 800,
+      });
+    }
     $$('#detailBody .tabs button').forEach(b => {
-      b.onclick = () => loadStats(b.dataset.range);
+      b.onclick = () => { $$('#detailBody .tabs button').forEach(x => x.classList.toggle('active', x === b)); loadStats(b.dataset.range); };
     });
     if (node.mode === 'gost') renderDeploy(node, '#detailDeploy');
   };
@@ -1846,65 +2160,101 @@ async function openDetail(node) {
 }
 
 /* ---------------- 按节点订阅 ---------------- */
-// openNodeSub 拉取该节点专属订阅信息，弹窗展示链接 + 二维码 + 复制 + 重置令牌。
+// openNodeSub 拉取该节点专属订阅信息：选项卡切换客户端连接 / 通用订阅 / Clash Meta
 async function openNodeSub(node) {
   openModal(`
-    <button class="modal-close" onclick="closeModal()">×</button>
+    <button class="modal-close" type="button">×</button>
     <h2>订阅 · ${esc(node.name)}</h2>
     <div id="subBody"><div class="loading">加载中…</div></div>
   `, true);
   const body = $('#subBody');
-  const r = await api(`api/nodes/${node.id}/subscription`).catch(e => { toast(e.message, 'err'); return null; });
+  const [r, linkR] = await Promise.all([
+    api(`api/nodes/${node.id}/subscription`).catch(e => { toast(e.message, 'err'); return null; }),
+    api(`api/nodes/${node.id}/link`).catch(() => null),
+  ]);
   if (!r) { body.innerHTML = '<div class="notice warn">无法生成订阅链接。</div>'; return; }
   const t = Date.now();
   const qr = u => `${BASE}api/qrcode?text=${encodeURIComponent(u)}&t=${t}`;
   const schemeNote = r.scheme === 'https'
     ? '已通过 <b>HTTPS</b> 提供（证书就绪）。'
-    : '当前为 <b>HTTP</b>。如需 HTTPS，请到「系统设置 → 订阅与证书」配置域名并申请证书。';
-  const clashItem = r.clashSupported ? `
-      <div class="sub-item">
-        <div class="hint">Clash Meta / mihomo（强制 YAML）</div>
-        <div class="code-box">${esc(r.clashURL)}</div>
-        <div class="sub-qr">
-          <div class="qr"><img src="${qr(r.clashURL)}" alt="Clash 订阅二维码"></div>
-          <button class="btn secondary sm" data-copy="${esc(r.clashURL)}">复制链接</button>
-        </div>
-      </div>` : `
-      <div class="sub-item">
-        <div class="hint">GOST 原生协议</div>
-        <div class="notice">当前协议或通道需要 GOST 客户端。通用订阅中已包含可传给 <span class="mono">gost -F</span> 的节点地址。</div>
-      </div>`;
-  const linkR = await api(`api/nodes/${node.id}/link`).catch(() => null);
-  const clientBlock = `
-    <div class="section-label">客户端连接</div>
-    <div class="sub-item">
-      <div class="hint">节点连接地址 <span class="mono">${esc(state.publicHost)}:${node.listenPort}</span></div>
-      <div class="code-box">${linkR && linkR.url ? esc(linkR.url) : '（无法生成：请在系统设置中填写服务器地址）'}</div>
-      <div class="sub-qr">
-        <div class="qr"><img src="${BASE}api/nodes/${node.id}/qrcode?t=${t}" alt="客户端连接二维码"></div>
-        ${linkR && linkR.url ? `<button class="btn secondary sm" data-copy="${esc(linkR.url)}">复制连接地址</button>` : ''}
+    : '当前为 <b>HTTP</b>。如需 HTTPS，请到「订阅与证书」配置域名并申请证书。';
+  const items = [];
+  items.push({
+    id: 'client',
+    label: '客户端连接',
+    hint: `节点连接地址 <span class="mono">${esc(state.publicHost)}:${node.listenPort}</span>`,
+    url: (linkR && linkR.url) || '',
+    qr: `${BASE}api/nodes/${node.id}/qrcode?t=${t}`,
+    copyLabel: '复制连接地址',
+    empty: '（无法生成：请在系统设置中填写服务器地址）',
+    notice: r.enabled ? '' : '该节点已停用，订阅内容为空。',
+  });
+  items.push({
+    id: 'universal',
+    label: '通用订阅',
+    hint: '自动识别 Clash / v2rayN 的通用订阅链接',
+    url: r.url,
+    qr: qr(r.url),
+    copyLabel: '复制订阅链接',
+    notice: r.enabled ? '' : '该节点已停用，订阅内容为空。',
+  });
+  if (r.clashSupported) {
+    items.push({
+      id: 'clash',
+      label: 'Clash Meta',
+      hint: 'Clash Meta / mihomo（强制 YAML）',
+      url: r.clashURL,
+      qr: qr(r.clashURL),
+      copyLabel: '复制 Clash 链接',
+    });
+  }
+  const tabs = items.map((it, i) => `<button type="button" role="tab" class="${i === 0 ? 'active' : ''}" aria-selected="${i === 0 ? 'true' : 'false'}" data-sub-tab="${it.id}">${it.label}</button>`).join('');
+  const panels = items.map((it, i) => `
+    <section class="sub-panel" role="tabpanel" data-sub-panel="${it.id}"${i === 0 ? '' : ' hidden'}>
+      <div class="sub-panel-head">
+        <div class="sub-hint">${it.hint}</div>
+        ${it.notice ? `<div class="notice warn">${esc(it.notice)}</div>` : ''}
       </div>
-    </div>`;
+      <div class="sub-qr-wrap">
+        <div class="sub-qr-box"><img src="${it.qr}" alt="${it.label}二维码"></div>
+        <div class="sub-url">
+          <div class="code-box">${it.url ? esc(it.url) : it.empty}</div>
+          <div class="btn-group">
+            ${it.url ? `<button class="btn glow-btn sm" type="button" data-copy="${esc(it.url)}"><span data-icon="copy"></span>${it.copyLabel}</button>` : ''}
+          </div>
+        </div>
+      </div>
+    </section>`).join('');
+  const clashNote = r.clashSupported ? '' : '<div class="notice">当前协议或通道需要 GOST 客户端。通用订阅中已包含可传给 <span class="mono">gost -F</span> 的节点地址。</div>';
   body.innerHTML = `
-    <div class="notice">${r.enabled ? '' : '<b>该节点已停用，订阅内容为空。</b> '}${schemeNote}</div>
-    ${clientBlock}
-    <div class="sub-grid">
-      <div class="sub-item">
-        <div class="hint">通用订阅（自动识别 Clash / v2rayN）</div>
-        <div class="code-box">${esc(r.url)}</div>
-        <div class="sub-qr">
-          <div class="qr"><img src="${qr(r.url)}" alt="通用订阅二维码"></div>
-          <button class="btn secondary sm" data-copy="${esc(r.url)}">复制链接</button>
-        </div>
-      </div>
-      ${clashItem}
-    </div>
+    <div class="notice sub-scheme">${r.enabled ? '' : '<b>该节点已停用，订阅内容为空。</b> '}${schemeNote}</div>
+    <div class="tabs raised sub-tabs" id="subTabs" role="tablist">${tabs}</div>
+    <div class="sub-panels">${panels}</div>
+    ${clashNote}
     <div class="section-label">通用直链（v2rayN / Shadowrocket）</div>
-    <div class="code-box">${esc(r.universalURL)}</div>
+    <div class="sub-universal">
+      <div class="code-box">${esc(r.universalURL)}</div>
+      <button class="btn secondary sm" type="button" data-copy="${esc(r.universalURL)}"><span data-icon="copy"></span>复制直链</button>
+    </div>
     <div class="modal-actions">
-      <button class="btn secondary" id="subResetToken">重置令牌</button>
-      <button class="btn secondary" data-copy="${esc(r.universalURL)}">复制直链</button>
+      <button class="btn secondary" id="subResetToken" type="button">重置令牌</button>
     </div>`;
+  UI.bindAll(body);
+  const tabsEl = $('#subTabs');
+  if (tabsEl) {
+    bindTabsFluid(tabsEl);
+    tabsEl.addEventListener('click', e => {
+      const b = e.target.closest('[data-sub-tab]');
+      if (!b) return;
+      $$('#subTabs button').forEach(x => {
+        const on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      $$('#subBody .sub-panel').forEach(p => { p.hidden = p.dataset.subPanel !== b.dataset.subTab; });
+      positionTabsFluid(tabsEl, true);
+    });
+  }
   $$('#subBody [data-copy]').forEach(b => b.onclick = () => copyText(b.dataset.copy));
   $('#subResetToken').onclick = async () => {
     if (!await uiConfirm('重置该节点订阅令牌？旧的订阅链接与二维码将立即失效。', { title: '重置令牌' })) return;
@@ -1942,8 +2292,8 @@ function renderNotify() {
   const names = n.allEvents || {};
   const ev = n.events || {};
   $('#tgEvents').innerHTML = Object.keys(names).map(k => `
-    <label class="switch"><input type="checkbox" data-event="${k}" ${ev[k] !== false ? 'checked' : ''}><span class="track"></span>
-      <span><span class="txt">${esc(names[k])}</span></span></label>`).join('');
+    <div class="event-item"><label class="switch sm"><input type="checkbox" data-event="${k}" ${ev[k] !== false ? 'checked' : ''}><span class="track"></span>
+      <span><span class="txt">${esc(names[k])}</span></span></label></div>`).join('');
 }
 
 $('#tgSaveBtn').onclick = async () => {
@@ -2288,26 +2638,23 @@ $('#gostLogsBtn').onclick = async () => {
   try {
     const r = await api('api/gost/logs?lines=300');
     openModal(`
-      <button class="modal-close" onclick="closeModal()">×</button>
+      <button class="modal-close" type="button">×</button>
       <h2>gost 日志</h2>
       <pre class="logs">${esc((r.lines || []).join('\n')) || '（暂无日志）'}</pre>
-      <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">关闭</button></div>
+      <div class="modal-actions"><button class="btn secondary" type="button" data-close>关闭</button></div>
     `, true);
   } catch (e) { toast(e.message, 'err'); }
 };
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeModal(); closeAllDropdowns(); }
-  if (e.key === 'Tab' && !$('#modal').classList.contains('hidden')) {
-    const items = $$('button, input, select, textarea, a[href], [tabindex="0"]', $('#modal'))
+  if (e.key === 'Tab' && !dialogEl().classList.contains('hidden')) {
+    const items = $$('button, input, select, textarea, a[href], [tabindex="0"]', dialogEl())
       .filter(el => !el.disabled && el.getClientRects().length);
     const first = items[0], last = items[items.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
   }
 });
-let chartResizeTimer;
-window.addEventListener('resize', () => { clearTimeout(chartResizeTimer); chartResizeTimer = setTimeout(() => { if (state.view === 'overview' && state.overview) renderOverview(); }, 120); });
-
 /* ---------------- 启动 ---------------- */
 init();

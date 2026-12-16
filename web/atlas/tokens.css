@@ -1,0 +1,191 @@
+/* ==========================================================================
+   Atlas UI · 设计令牌
+   Atlas UI 的唯一令牌来源。组件层只允许引用这里的变量。
+   本文件包含两类内容，均带注释：【基线】视觉基因与基础档位，【扩展】组件库与动效新增：
+     1. 组件库需要的新令牌（z-index / 控件高度 / 抽屉宽度 / 动效曲线）
+     2. 把原样式中的字面量收口为令牌
+   规则：组件样式只允许引用变量，不得出现十六进制颜色或魔法数字。
+   ========================================================================== */
+
+:root {
+  /* ---------- 表面与文字 ---------- */
+  --color-bg: #ececee;
+  --color-surface: #fafafa;
+  --color-surface-strong: #ffffff;
+  --color-surface-secondary: #f0f0f1;
+  --color-text-primary: #1c1c1e;
+  --color-text-secondary: #5a5a5e;
+  --color-text-tertiary: #77777d;
+
+  /* ---------- 描边 ---------- */
+  --color-border: rgba(28, 28, 30, .10);
+  --color-border-light: rgba(28, 28, 30, .07);
+
+  /* ---------- 唯一强调色 ---------- */
+  --color-accent: #2e9e6b;
+  --color-accent-soft: rgba(46, 158, 107, .14);
+  --color-accent-inverse: #ffffff;
+
+  /* ---------- 次要数据与语义色 ---------- */
+  --color-gold: #9a7433;
+  --color-error: #c0392b;
+  --color-warn: #b26a00;
+  --color-overlay: rgba(20, 20, 22, .45);
+
+  /* ---------- 阴影 ---------- */
+  --shadow: 0 1px 4px rgba(0, 0, 0, .05);
+  --shadow-float: 0 1px 5px rgba(0, 0, 0, .12);
+  --shadow-pop: 0 12px 36px rgba(0, 0, 0, .14);
+
+  /* ---------- 圆角 ---------- */
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 11px;
+  --radius-lg: 12px;
+  --radius-xl: 15px;
+  --radius-pill: 999px;
+  --radius-btn: 10px;      /* 【收口】原按钮 10px 字面量 */
+
+  /* ---------- 间距 ---------- */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+  --space-4xl: 40px;
+  --page-max-width: 1360px;
+
+  /* ---------- 字体 ---------- */
+  --font-sans: "Inter", -apple-system, "SF Pro Display", "PingFang SC",
+    "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC",
+    "WenQuanYi Micro Hei", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+
+  /* ---------- 字阶 ---------- */
+  --text-h1: clamp(30px, 4.6vw, 50px);
+  --text-h2: 1.5rem;
+  --text-h3: 1rem;
+  --text-body: 0.9375rem;
+  --text-caption: 0.8125rem;
+  --text-label: 0.6875rem;
+
+  /* ---------- 卡片材质 ---------- */
+  --nd-glow-a: rgba(255, 255, 255, .35);
+  --nd-glow-b: rgba(255, 255, 255, .18);
+  --nd-card-bg: rgba(250, 250, 251, .93);
+  --nd-card-line: rgba(255, 255, 255, .85);
+  --nd-inner: rgba(255, 255, 255, .7);
+  --nd-shadow-card: 0 0 0 0 transparent;   /* 卡片不投影：仅靠边线/明度分层 */
+  --nd-nav-bg: var(--color-surface-secondary);
+
+  /* ======================================================================
+     以下为组件库【扩展】令牌（原项目没有，新增组件需要）
+     ====================================================================== */
+
+  /* 控件高度：单行控件严格对齐（48 = 原输入框 11+11+24+2 的实际高度） */
+  --control-h: 48px;
+  --control-h-sm: 38px;          /* 工具栏 / 次按钮 / 紧凑输入 */
+  --control-h-xs: 32px;          /* 分页 / 小图标按钮 */
+
+  /* 层级：抽屉在弹窗之下，弹窗可叠在抽屉上 */
+  --z-header: 40;
+  --z-dropdown: 60;
+  --z-drawer: 90;
+  --z-modal: 100;
+  --z-toast: 200;
+
+  /* 抽屉宽度 */
+  --drawer-w-sm: 400px;
+  --drawer-w-md: 520px;
+  --drawer-w-lg: 720px;
+
+  /* 动效曲线（收口原样式里的三组贝塞尔） */
+  --ease-standard: cubic-bezier(.32, .72, .26, 1);
+  --ease-spring: cubic-bezier(.34, 1.3, .64, 1);
+  --dur-fast: .15s;
+  --dur-base: .18s;
+  --dur-drawer: .22s;
+
+  /* 常用派生值（避免组件里重复写 color-mix） */
+  --surface-hover: color-mix(in srgb, var(--color-text-primary) 4.5%, transparent);
+  --surface-sunken: color-mix(in srgb, var(--color-text-primary) 4.5%, var(--color-surface-strong));
+  --track: color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+  --ring: 0 0 0 3px var(--color-accent-soft);
+
+
+  /* ======================================================================
+     动效 / 光效 / 玻璃（本次新增；允许覆盖原“无动画”约定，仅用于展示层）
+     ====================================================================== */
+  --dur-fluid: 520ms;                 /* 导航流体高亮 */
+  --dur-reveal: 600ms;                /* 错落浮现单元素时长 */
+  --dur-stagger: 300ms;               /* 浮现节奏 */
+  --dur-expand: 420ms;                /* 原位展开/收起 */
+  --dur-spotlight: 240ms;             /* 追光淡入 */
+  --dur-dock: 280ms;                  /* 停靠栏抬起 */
+  --ease-fluid: cubic-bezier(.22, 1, .36, 1);    /* 水滴收放 */
+  --ease-reveal: cubic-bezier(.16, 1, .3, 1);
+  --ease-expand: cubic-bezier(.32, .72, .26, 1);
+  --reveal-y: 18px;
+  --spot-size: 260px;                 /* 追光半径 */
+  --spot-strength: 46%;               /* 边缘光带强度 */
+  --spot-wash: 9%;                    /* 卡内辉光强度 */
+  --nav-active-bg: var(--color-surface-strong);
+  --glass-bg: color-mix(in srgb, var(--color-surface-strong) 58%, transparent);
+  --glass-line: rgba(255, 255, 255, .62);
+  --glass-blur: 18px;
+  --glass-shadow: 0 0 0 0 transparent;   /* 状态栏 / 控制台 / 播放器 / 停靠栏不投影 */
+
+  /* ---------- v2 进阶组件动效 ---------- */
+  --dur-window: 420ms;                /* 悬浮窗开关 */
+  --dur-popover: 260ms;               /* 下拉窗弹出 */
+  --dur-chart: 900ms;                 /* 图表入场 */
+  --dur-shimmer: 1.4s;                /* 骨架扫光 */
+  --dur-island: 520ms;                /* 动态岛展开 */
+  --ease-window: cubic-bezier(.22, 1.2, .36, 1);
+  --sk-base: color-mix(in srgb, var(--color-text-primary) 7%, transparent);
+  --sk-hi: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  --win-bg: color-mix(in srgb, var(--color-surface-strong) 68%, transparent);
+  --win-shadow: 0 0 0 0 transparent;
+  --win-shadow-active: 0 0 0 0 transparent;
+  color-scheme: light;
+}
+
+/* ========================= 深色：只换令牌 ========================= */
+[data-theme="dark"] {
+  --color-bg: #1b1c1e;
+  --color-surface: #232427;
+  --color-surface-strong: #2a2b2f;
+  --color-surface-secondary: #1d1e21;
+  --color-text-primary: #f2f2f3;
+  --color-text-secondary: #a9aaaf;
+  --color-text-tertiary: #8b8c92;
+  --color-border: rgba(255, 255, 255, .09);
+  --color-border-light: rgba(255, 255, 255, .06);
+  --color-accent: #3ecf8e;
+  --color-accent-soft: rgba(62, 207, 142, .13);
+  --color-accent-inverse: #07281a;
+  --color-gold: #d9bc85;
+  --color-error: #ff9295;
+  --color-warn: #d9bc85;
+  --color-overlay: rgba(10, 10, 12, .6);
+  --shadow: 0 1px 4px rgba(0, 0, 0, .3);
+  --shadow-float: 0 1px 5px rgba(0, 0, 0, .4);
+  --shadow-pop: 0 12px 36px rgba(0, 0, 0, .5);
+  --nd-glow-a: rgba(255, 255, 255, .05);
+  --nd-glow-b: rgba(255, 255, 255, .03);
+  --nd-card-bg: rgba(38, 39, 43, .92);
+  --nd-card-line: rgba(255, 255, 255, .08);
+  --nd-inner: rgba(255, 255, 255, .06);
+  --nd-shadow-card: 0 0 0 0 transparent;
+  --nav-active-bg: #3a3b41;
+  --glass-bg: color-mix(in srgb, var(--color-surface-strong) 52%, transparent);
+  --glass-line: rgba(255, 255, 255, .10);
+  --glass-shadow: 0 0 0 0 transparent;
+  --win-bg: color-mix(in srgb, var(--color-surface) 74%, transparent);
+  --win-shadow: 0 0 0 0 transparent;
+  --win-shadow-active: 0 0 0 0 transparent;
+  color-scheme: dark;
+}

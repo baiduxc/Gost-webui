@@ -1,0 +1,302 @@
+/* ==========================================================================
+   Atlas UI · 动效层（Motion）
+   8 个交互：流体高亮 / 卡片追光 / 错落浮现 / 原位展开 / 定价选中 /
+             一键总览 / 透视轮播 / 玻璃停靠栏
+   规则：只动 transform / opacity / filter；不触发布局抖动；尊重 prefers-reduced-motion
+   ========================================================================== */
+
+/* ======================================================================
+   1. 流体高亮：导航选中块像水滴收放，边缘带模糊扩散
+   ====================================================================== */
+.nav { position: relative; isolation: isolate; }
+.nav.has-blob > a { position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; }
+.nav-blob {
+  position: absolute; left: 0; top: 0; z-index: 0;
+  border-radius: var(--radius-sm);
+  background: var(--nav-active-bg);
+  box-shadow: var(--shadow-float);
+  pointer-events: none; opacity: 0;
+  transition:
+    transform var(--dur-fluid) var(--ease-fluid),
+    width var(--dur-fluid) var(--ease-fluid),
+    height var(--dur-fluid) var(--ease-fluid),
+    opacity .2s ease;
+  will-change: transform, width;
+}
+.nav-blob::after {
+  content: ""; position: absolute; inset: -6px; z-index: -1;
+  border-radius: inherit; background: inherit;
+  filter: blur(9px); opacity: .55;
+}
+[data-theme="dark"] .nav-blob::after { opacity: .4; }
+.nav-blob.is-ready { opacity: 1; }
+
+/* ======================================================================
+   2. 卡片追光：边缘光带跟随指针，色值取卡片主题色
+   ====================================================================== */
+.spotlight {
+  position: relative;
+  --spot-color: var(--color-accent);
+  --sx: 50%; --sy: 0%;
+}
+.spotlight::before,
+.spotlight::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; opacity: 0;
+  transition: opacity var(--dur-spotlight) ease;
+}
+/* 边缘光带：用 mask 只保留 1px 边框环 */
+.spotlight::before {
+  padding: 1px;
+  background: radial-gradient(var(--spot-size) circle at var(--sx) var(--sy),
+    color-mix(in srgb, var(--spot-color) var(--spot-strength), transparent), transparent 62%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* 卡内浅辉光 */
+.spotlight::after {
+  background: radial-gradient(calc(var(--spot-size) * 1.1) circle at var(--sx) var(--sy),
+    color-mix(in srgb, var(--spot-color) var(--spot-wash), transparent), transparent 60%);
+}
+.spotlight.is-lit::before { opacity: 1; }
+.spotlight.is-lit::after { opacity: 1; }
+.spotlight.is-lit { border-color: color-mix(in srgb, var(--spot-color) 26%, var(--nd-card-line)); }
+
+/* ======================================================================
+   3. 错落浮现：标题先上浮，模块每 300ms 依次淡入
+   ====================================================================== */
+.motion-on [data-reveal] {
+  opacity: 0;
+  transform: translateY(var(--reveal-y));
+  transition:
+    opacity var(--dur-reveal) var(--ease-reveal),
+    transform var(--dur-reveal) var(--ease-reveal);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.motion-on [data-reveal].is-in { opacity: 1; transform: none; }
+.motion-on [data-reveal="hero"] { --reveal-y: 26px; }
+.motion-on [data-reveal].is-in { will-change: auto; }
+
+/* ======================================================================
+   4. 原位展开：原地放大 + 背景压暗，关闭收缩回原位
+   ====================================================================== */
+.expand-scene {
+  position: fixed; inset: 0; z-index: 120;
+  background: color-mix(in srgb, var(--color-overlay) 82%, transparent);
+  backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+  opacity: 0; transition: opacity .3s ease;
+}
+.expand-scene.open { opacity: 1; }
+.expand-holder {
+  position: absolute; overflow: hidden; border-radius: var(--radius-lg); outline: none;
+  background: var(--nd-card-bg); border: 1px solid var(--nd-card-line);
+  box-shadow: none;
+  transition:
+    left var(--dur-expand) var(--ease-expand),
+    top var(--dur-expand) var(--ease-expand),
+    width var(--dur-expand) var(--ease-expand),
+    height var(--dur-expand) var(--ease-expand),
+    border-radius var(--dur-expand) var(--ease-expand);
+  will-change: left, top, width, height;
+}
+[data-theme="dark"] .expand-holder { background: var(--color-surface); }
+.expand-holder > .expand-card {
+  height: 100%; width: 100%; border: 0 !important; box-shadow: none !important;
+  background: transparent !important; border-radius: 0 !important;
+  display: flex; flex-direction: column; padding: 26px 28px !important;
+  backdrop-filter: none !important;
+}
+.expand-detail {
+  max-height: 0; opacity: 0; overflow: hidden;
+  transition: max-height .38s var(--ease-expand), opacity .3s ease, margin .3s ease;
+  margin-top: 0;
+}
+.expand-scene.open .expand-detail { max-height: 420px; opacity: 1; margin-top: 16px; }
+/* 宽屏展开：左侧摘要、右侧详情，避免大片留白 */
+@media (min-width: 900px) {
+  .expand-scene.open .expand-card:has(.expand-detail) {
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    column-gap: 36px; align-content: center; grid-auto-rows: min-content;
+  }
+  .expand-scene.open .expand-card:has(.expand-detail) > * { grid-column: 1; }
+  .expand-scene.open .expand-card:has(.expand-detail) > .expand-detail {
+    grid-column: 2; grid-row: 1 / span 8; margin-top: 0;
+    border-left: 1px solid var(--color-border-light); padding-left: 30px;
+  }
+  .expand-scene.open .expand-card:has(.expand-detail) > .expand-detail p { font-size: var(--text-body); }
+}
+.expand-close {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  width: 34px; height: 34px; border: 0; border-radius: 10px;
+  background: var(--color-surface-secondary); color: var(--color-text-secondary);
+  display: grid; place-items: center; cursor: pointer;
+}
+.expand-close:hover { color: var(--color-text-primary); }
+.card.is-placeholder { visibility: hidden; }
+
+/* ======================================================================
+   5. 定价卡选中：横向延展 + 按钮高亮
+   ====================================================================== */
+.pricing { display: flex; gap: 14px; align-items: stretch; }
+.price-card {
+  position: relative;
+  flex: 1 1 0; min-width: 0; cursor: pointer;
+  transition:
+    flex-grow .45s var(--ease-fluid),
+    border-color .3s ease,
+    box-shadow .35s ease,
+    background .35s ease;
+}
+.price-card .price-tag { font-size: clamp(26px, 2.4vw, 32px); font-weight: 300; letter-spacing: -.02em; line-height: 1.1; margin: 10px 0 2px; }
+.price-card .price-note { font-size: var(--text-caption); color: var(--color-text-tertiary); }
+.price-card ul { list-style: none; margin: 16px 0 18px; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: var(--text-caption); color: var(--color-text-secondary); }
+.price-card li { display: flex; align-items: center; gap: 8px; }
+.price-card li .icon { width: 14px; height: 14px; color: var(--color-accent); flex: 0 0 14px; }
+.price-card .plan-btn { width: 100%; margin-top: auto; transition: background .3s ease, color .3s ease, box-shadow .3s ease, transform .3s var(--ease-spring); }
+.price-card.selected { flex-grow: 1.22; border-color: color-mix(in srgb, var(--color-accent) 45%, var(--nd-card-line)); box-shadow: var(--nd-shadow-card), 0 0 0 1px var(--color-accent-soft), inset 0 1px 0 var(--nd-inner); }
+.price-card.selected .plan-btn {
+  background: var(--color-accent); color: var(--color-accent-inverse);
+  box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 4px 14px var(--color-accent-soft), inset 0 1px 0 rgba(255,255,255,.22);
+  transform: translateY(-1px);
+}
+.price-card.selected .plan-btn::after { content: "已选"; }
+.price-card .price-badge { position: absolute; top: 14px; right: 14px; }
+
+/* ======================================================================
+   6. 一键总览：堆叠卡片展开为网格
+   ====================================================================== */
+.overview-stage { position: relative; min-height: 380px; perspective: 1200px; }
+.ov-card {
+  position: absolute; left: 50%; top: 50%; width: min(420px, 84%);
+  translate: -50% calc(-50% - var(--i, 0) * 16px);
+  scale: calc(1 - var(--i, 0) * .035);
+  rotate: calc((var(--i, 0) - 1) * .8deg);
+  z-index: calc(20 - var(--i, 0));
+  transition: box-shadow .3s ease;
+  cursor: pointer;
+}
+.ov-card:hover { box-shadow: var(--nd-shadow-card), 0 0 0 1px var(--color-accent-soft), inset 0 1px 0 var(--nd-inner); }
+.overview-wrap.is-grid .overview-stage {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px; min-height: 0;
+}
+.overview-wrap.is-grid .ov-card {
+  position: static; width: auto; translate: none; scale: none; rotate: none;
+  z-index: auto;
+}
+.overview-wrap .ov-card .ov-more { display: none; }
+.overview-wrap.is-grid .ov-card .ov-more { display: inline-flex; }
+.overview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.overview-hint { font-size: var(--text-caption); color: var(--color-text-tertiary); }
+
+/* ======================================================================
+   7. 透视轮播：Y 轴旋转切换 + 背景渐变同步
+   ====================================================================== */
+.carousel-wrap {
+  position: relative; border-radius: var(--radius-xl); overflow: hidden;
+  border: 1px solid var(--nd-card-line);
+  background: color-mix(in srgb, var(--color-bg) 42%, transparent);
+  isolation: isolate;
+}
+.carousel-bg { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity .8s ease; }
+.carousel-bg.on { opacity: 1; }
+.carousel-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--color-bg) 46%, transparent)); }
+.carousel-stage {
+  position: relative; z-index: 1; height: 380px;
+  perspective: 1200px; perspective-origin: 50% 46%;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; touch-action: pan-y;
+}
+.carousel-card {
+  position: absolute; top: 50%; left: 50%; width: 320px; height: 300px;
+  margin: 0; transform-origin: center center;
+  transition: transform .55s var(--ease-fluid), opacity .45s ease, filter .45s ease;
+  will-change: transform, opacity;
+  display: flex; flex-direction: column; gap: 10px;
+  cursor: pointer; user-select: none;
+}
+.carousel-card .cc-icon {
+  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--carousel-color, var(--color-accent)) 16%, transparent);
+  color: var(--carousel-color, var(--color-accent)); flex: 0 0 40px;
+}
+.carousel-card .cc-kicker { font-size: 10px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--color-text-tertiary); }
+.carousel-card h3 { margin: 2px 0 0; font-size: 1.0625rem; font-weight: 680; letter-spacing: -.01em; }
+.carousel-card p { margin: 0; font-size: var(--text-caption); line-height: 1.8; color: var(--color-text-secondary); }
+.carousel-card .cc-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--color-text-tertiary); }
+.carousel-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 16px; position: relative; z-index: 2; }
+.carousel-dots { display: flex; gap: 6px; }
+.carousel-dots button { width: 7px; height: 7px; border-radius: 999px; border: 0; background: color-mix(in srgb, var(--color-text-primary) 22%, transparent); cursor: pointer; padding: 0; transition: width .3s var(--ease-fluid), background .3s ease; }
+.carousel-dots button.on { width: 20px; background: var(--color-accent); }
+.carousel-nav { display: flex; gap: 8px; }
+
+/* 透视轮播的页面级光晕：跟随当前卡片渐变，进入视口才出现 */
+.carousel-aura { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+.carousel-aura.visible { opacity: 1; }
+@media (max-width: 600px) {
+  .carousel-aura { opacity: 0; }
+  .carousel-aura.visible { opacity: .62; }
+}
+.carousel-aura i { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
+.carousel-aura i.on { opacity: 1; }
+
+/* ======================================================================
+   8. 玻璃停靠栏：琴键依次抬起 + 悬停放大 + 名称气泡
+   ====================================================================== */
+.dock {
+  position: fixed; left: 50%; bottom: 20px; z-index: 80;
+  transform: translateX(-50%);
+  display: flex; align-items: flex-end; gap: 10px;
+  padding: 10px 14px 12px;
+  border-radius: 22px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+}
+.dock-item {
+  position: relative; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 13px; cursor: pointer;
+  display: grid; place-items: center;
+  color: var(--color-text-secondary);
+  background: color-mix(in srgb, var(--color-surface-strong) 42%, transparent);
+  box-shadow: none;
+  transform: translateY(0) scale(1);
+  transform-origin: 50% 100%;
+  transition: transform var(--dur-dock) var(--ease-spring), background .2s ease, color .2s ease;
+  transition-delay: var(--dock-stagger, 0ms);
+}
+[data-theme="dark"] .dock-item { background: color-mix(in srgb, var(--color-surface-strong) 60%, transparent); box-shadow: none; }
+/* 琴键：整条 dock 悬停时按钮依次抬起 */
+.dock:hover .dock-item { transform: translateY(-9px); }
+.dock:hover .dock-item:hover { transform: translateY(-16px) scale(1.3); background: var(--color-accent-soft); color: var(--color-accent); }
+.dock-item .icon { width: 19px; height: 19px; }
+.dock-item::after {
+  content: attr(data-label);
+  position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%) translateY(4px) scale(.92);
+  background: var(--color-text-primary); color: var(--color-bg);
+  font-size: 10.5px; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
+  padding: 5px 9px; border-radius: 7px; opacity: 0; pointer-events: none;
+  transition: opacity .16s ease, transform .2s var(--ease-spring);
+}
+.dock-item:hover::after { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+.dock-item:active { transform: translateY(-12px) scale(1.18); }
+@media (max-width: 600px) { .dock { gap: 6px; padding: 8px 10px; bottom: 14px; } .dock-item { width: 40px; height: 40px; } }
+
+/* ======================================================================
+   无障碍：减少动效
+   ====================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .nav-blob, .spotlight::before, .spotlight::after, .price-card, .plan-btn,
+  .carousel-card, .carousel-bg, .dock-item, .expand-holder, .expand-detail,
+  .ov-card, .motion-on [data-reveal] {
+    transition-duration: .001ms !important;
+    transition-delay: 0ms !important;
+  }
+  .motion-on [data-reveal] { opacity: 1 !important; transform: none !important; }
+  .dock:hover .dock-item, .dock:hover .dock-item:hover { transform: none; }
+}

@@ -1,381 +1,534 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gost-WebUI</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="atlas/tokens.css">
+<link rel="stylesheet" href="atlas/base.css">
+<link rel="stylesheet" href="atlas/components.css">
+<link rel="stylesheet" href="atlas/motion.css">
+<link rel="stylesheet" href="atlas/advanced.css">
+<link rel="stylesheet" href="atlas/v3.css">
+<link rel="stylesheet" href="app.css">
 </head>
-<body>
+<body class="v3-body gost-body">
 
-<!-- 登录 -->
-<div id="login" class="login-wrap hidden">
-  <div class="login-intro"><span class="eyebrow">GOST RELAY CONSOLE</span><h2>流量中枢<br>尽在掌握</h2><p>转发管理 · 流量管控 · 告警通知。</p></div>
+<!-- ============================================================ 登录 -->
+<div id="login" class="login-gate hidden">
   <div class="login-card">
-    <div class="eyebrow">GOST · TUNNEL MANAGER</div>
-    <h1>Gost面板</h1>
-    <p class="sub">转发管理 · 流量管控 · 告警通知</p>
-    <div id="loginStep1">
-      <div class="field">
-        <label for="loginUser">用户名</label>
-        <input id="loginUser" type="text" value="admin" autocomplete="username">
+    <div class="login-side">
+      <div class="ls-brand">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 7 10.5 25 16 12.5 21.5 25 27 7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Gost-WebUI</span>
+        <span class="ls-brand-tag">GOST</span>
       </div>
-      <div class="field">
-        <label for="loginPass">密码</label>
-        <input id="loginPass" type="password" autocomplete="current-password" placeholder="请输入密码">
+      <div class="ls-kicker">GOST · RELAY CONSOLE</div>
+      <h1>流量中枢，<br>尽在掌握。</h1>
+      <p>转发管理 · 流量管控 · 告警通知。一个更安静、更精确的中转控制台。</p>
+      <div class="ls-chips">
+        <span class="tag accent">转发管理</span>
+        <span class="tag">流量配额</span>
+        <span class="tag">节点限速</span>
+        <span class="tag">Telegram 告警</span>
       </div>
-      <div id="loginErr" class="notice err hidden"></div>
-      <button id="loginBtn" class="btn">登 录</button>
+      <div class="ls-glow glow-card">
+        <div class="lg-k">Tunnel engine</div>
+        <div class="lg-v">GOST Relay</div>
+        <div class="lg-s">端到端加密 · 实时流量统计 · 配额自动恢复</div>
+      </div>
     </div>
-    <div id="loginStep2" class="hidden">
-      <div class="login-step-hint">请输入身份验证器 App 中的 6 位动态码，或使用一枚恢复码。</div>
-      <div class="field">
-        <label for="loginCode">动态验证码 / 恢复码</label>
-        <input id="loginCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="20" placeholder="123456">
+    <div class="login-main">
+      <div class="login-mobile-brand">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 7 10.5 25 16 12.5 21.5 25 27 7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Gost-WebUI</span>
       </div>
-      <div class="field" style="margin-bottom:var(--space-lg)">
-        <label class="switch"><input type="checkbox" id="loginRemember"><span class="track"></span>
-          <span><span class="txt">记住此设备 30 天</span><span class="desc">该浏览器下次登录免动态码，公共电脑请勿勾选</span></span></label>
+      <h2 id="loginTitle">登录控制台</h2>
+      <p class="login-sub">使用管理员账号登录，管理转发节点与流量。</p>
+
+      <div id="loginStep1">
+        <div class="field login-field">
+          <label for="loginUser">用户名</label>
+          <input id="loginUser" type="text" value="admin" autocomplete="username" placeholder="用户名">
+        </div>
+        <div class="field login-field">
+          <label for="loginPass">密码</label>
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="请输入密码">
+        </div>
+        <div id="loginErr" class="notice err hidden" role="alert"></div>
+        <button id="loginBtn" class="btn glow-btn login-submit" type="button">登 录</button>
       </div>
-      <div id="loginErr2" class="notice err hidden"></div>
-      <button id="loginOtpBtn" class="btn">验 证</button>
-      <button id="loginBackBtn" class="btn ghost sm login-back">返回上一步</button>
+
+      <div id="loginStep2" class="hidden">
+        <div class="login-step-hint">请输入身份验证器 App 中的 6 位动态码，或使用一枚恢复码。</div>
+        <div class="field login-field">
+          <label for="loginCode">动态验证码 / 恢复码</label>
+          <input id="loginCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="20" placeholder="123456">
+        </div>
+        <div class="field login-field">
+          <label class="switch sm">
+            <input type="checkbox" id="loginRemember">
+            <span class="track"></span>
+            <span><span class="txt">记住此设备 30 天</span><span class="desc">该浏览器下次登录免动态码，公共电脑请勿勾选</span></span>
+          </label>
+        </div>
+        <div id="loginErr2" class="notice err hidden" role="alert"></div>
+        <button id="loginOtpBtn" class="btn glow-btn login-submit" type="button">验 证</button>
+        <button id="loginBackBtn" class="btn ghost sm login-back" type="button">返回上一步</button>
+      </div>
+
+      <div class="login-foot">Gost-WebUI · Relay Console</div>
     </div>
   </div>
 </div>
 
-<!-- 主界面 -->
-<div id="app" class="app hidden">
-  <aside class="sidebar" id="sidebar">
-    <button class="brand" id="brandBtn" title="返回首页">
-      <span class="name"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 7 10.5 25 16 12.5 21.5 25 27 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span class="brand-title" id="brandTitle">Gost-WebUI</span>
-    </button>
-    <nav class="nav" id="nav">
-      <a href="#overview" data-view="overview" class="active"><span data-icon="grid"></span>概览</a>
-      <a href="#nodes" data-view="nodes"><span data-icon="server"></span>节点</a>
-      <a href="#notify" data-view="notify"><span data-icon="bell"></span>通知提醒</a>
-      <a href="#system" data-view="system"><span data-icon="settings"></span>系统设置</a>
-    </nav>
-      <div class="actions">
-        <a class="btn ghost sm" href="https://github.com/baiduxc/Gost-webui" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库" style="text-decoration:none"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12z"/></svg></a>
-        <button class="btn ghost sm" id="themeBtn" title="切换主题"><span data-icon="moon"></span></button>
-        <button class="btn ghost sm" id="refreshBtn" title="刷新"><span data-icon="refresh"></span></button>
-        <div class="dropdown" id="userDropdown">
-          <button class="btn ghost sm" id="userBtn" aria-expanded="false" title="账户菜单"><span id="userBtnName">账户</span></button>
-          <div class="dropdown-menu" id="userMenu">
-            <button id="userPwBtn"><span data-icon="key"></span>修改密码</button>
-            <button id="user2faBtn"><span data-icon="shield"></span>两步验证</button>
-            <button id="userAboutBtn"><span data-icon="info"></span>关于</button>
-            <button id="logoutBtn" class="danger"><span data-icon="logout"></span>退出登录</button>
+<!-- ============================================================ 应用 -->
+<div id="app" class="hidden">
+  <div class="v3-app" data-layout="side" id="shell">
+    <aside class="v3-side" id="sidebar">
+      <button class="v3-brand" id="brandBtn" type="button" title="返回概览">
+        <svg class="v3-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 7 10.5 25 16 12.5 21.5 25 27 7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <b id="brandTitle">Gost-WebUI</b>
+        <span class="brand-tag">GOST</span>
+      </button>
+
+      <div class="v3-workspace gost-workspace">
+        <span class="ws-ava"><span data-icon="activity"></span></span>
+        <span class="ws-txt">
+          <b id="wsStatusTitle">GOST 引擎</b>
+          <small id="wsStatusText">状态检测中…</small>
+        </span>
+        <span class="ws-pulse" id="wsPulse" aria-hidden="true"></span>
+      </div>
+
+      <nav class="v3-nav" id="nav" aria-label="主导航">
+        <span class="v3-nav-label">控制台</span>
+        <a href="#overview" data-view="overview" class="active"><span data-icon="dashboard"></span><span class="v3-nav-txt">概览</span></a>
+        <a href="#nodes" data-view="nodes"><span data-icon="server"></span><span class="v3-nav-txt">节点</span><span class="nav-count" id="navNodeCount"></span></a>
+        <a href="#notify" data-view="notify"><span data-icon="bell"></span><span class="v3-nav-txt">通知提醒</span></a>
+        <a href="#system" data-view="system"><span data-icon="rss"></span><span class="v3-nav-txt">订阅与证书</span></a>
+      </nav>
+
+      <div class="v3-side-foot">
+        <div class="side-meta">
+          <span class="side-version" id="footerVersion">Gost-WebUI</span>
+        </div>
+        <div class="v3-user">
+          <span class="v3-user-ava" id="userAva">A</span>
+          <div class="v3-user-txt"><b id="userBtnName">账户</b><small>管理员</small></div>
+          <div class="dropdown" id="userDropdown">
+            <button class="btn ghost sm icon-btn dropdown-toggle" id="userBtn" type="button" aria-expanded="false" aria-label="账户菜单" title="账户菜单"><span data-icon="more"></span></button>
+            <div class="dropdown-menu" id="userMenu" role="menu">
+              <button id="userPwBtn" type="button"><span data-icon="key"></span>修改密码</button>
+              <button id="user2faBtn" type="button"><span data-icon="shield"></span>两步验证</button>
+              <button id="userAboutBtn" type="button"><span data-icon="info"></span>关于</button>
+              <div class="menu-sep"></div>
+              <button id="logoutBtn" class="danger" type="button"><span data-icon="logout"></span>退出登录</button>
+            </div>
           </div>
         </div>
       </div>
+    </aside>
 
-  </aside>
+    <main class="v3-main" id="main">
+      <header class="v3-top">
+        <div class="v3-top-title">
+          <h1 id="viewTitle">网络概览 / Overview</h1>
+        </div>
+        <div class="v3-top-actions">
+          <a class="btn ghost sm icon-btn top-github" href="https://github.com/baiduxc/Gost-webui" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12z"/></svg>
+          </a>
+          <button class="btn ghost sm icon-btn" id="sysSettingsBtn" type="button" title="系统设置" aria-label="系统设置"><span data-icon="settings"></span></button>
+          <button class="btn ghost sm icon-btn" id="refreshBtn" type="button" title="刷新数据" aria-label="刷新数据"><span data-icon="refresh"></span></button>
+          <button class="btn ghost sm icon-btn" id="themeBtn" type="button" title="切换主题" aria-label="切换主题"></button>
+        </div>
+      </header>
 
-  <main>
-    <div class="topbar">
-      <div class="hero-copy"><div class="eyebrow">GOST / RELAY CONSOLE</div><h1 id="viewTitle">网络概览</h1><p id="viewSubtitle">流量与节点状态总览</p><span class="hero-note"></span></div>
+      <div class="v3-content">
+        <!-- ================= 概览 ================= -->
+        <section id="view-overview" class="view v3-view">
+          <div id="hostWarnOverview"></div>
 
-    </div>
+          <div class="grid cols-4 cards stat-grid" id="statCards">
+            <div class="card metric sk-card"><div class="sk line" style="width:38%"></div><div class="sk title" style="width:58%;height:28px;margin:14px 0"></div><div class="sk sub"></div></div>
+            <div class="card metric sk-card"><div class="sk line" style="width:46%"></div><div class="sk title" style="width:62%;height:28px;margin:14px 0"></div><div class="sk sub"></div></div>
+            <div class="card metric sk-card"><div class="sk line" style="width:42%"></div><div class="sk title" style="width:54%;height:28px;margin:14px 0"></div><div class="sk sub"></div></div>
+            <div class="card metric sk-card"><div class="sk line" style="width:40%"></div><div class="sk title" style="width:60%;height:28px;margin:14px 0"></div><div class="sk sub"></div></div>
+          </div>
 
-    <div class="content">
-      <!-- 概览 -->
-      <section id="view-overview" class="view">
-        <div id="hostWarnOverview"></div>
-        <div class="grid cols-4 cards" id="statCards"></div>
+          <div class="grid cols-3 cards host-grid" id="hostCards">
+            <div class="card host-card"><div class="sk circle lg"></div><div class="sk-col" style="display:flex;flex-direction:column;gap:8px;flex:1"><div class="sk line" style="width:40%"></div><div class="sk title" style="width:55%"></div><div class="sk sub"></div></div></div>
+            <div class="card host-card"><div class="sk circle lg"></div><div class="sk-col" style="display:flex;flex-direction:column;gap:8px;flex:1"><div class="sk line" style="width:34%"></div><div class="sk title" style="width:58%"></div><div class="sk sub"></div></div></div>
+            <div class="card host-card"><div class="sk circle lg"></div><div class="sk-col" style="display:flex;flex-direction:column;gap:8px;flex:1"><div class="sk line" style="width:36%"></div><div class="sk title" style="width:52%"></div><div class="sk sub"></div></div></div>
+          </div>
 
-        <div class="grid cols-3 cards" style="margin-top:24px" id="hostCards"></div>
-
-        <div class="card" style="margin-top:24px">
-          <div class="card-head">
-            <div>
-              <h2>近 30 天流量</h2>
-              <div class="desc" id="chartTotal">—</div>
+          <div class="card chart-card" data-spotlight>
+            <div class="card-head">
+              <div>
+                <h2>近 30 天流量</h2>
+                <div class="desc" id="chartTotal">—</div>
+              </div>
+              <div class="btn-group chart-tools">
+                <div class="chart-legend">
+                  <span><i class="swatch accent"></i>上行</span>
+                  <span><i class="swatch gold"></i>下行</span>
+                </div>
+                <button class="btn ghost sm icon-btn" id="chartReplayBtn" type="button" aria-label="重播图表动画" title="重播图表动画"><span data-icon="refresh"></span></button>
+              </div>
+            </div>
+            <div class="chart-host" id="chartHost">
+              <canvas id="chart" class="chart-box" height="230" role="img" aria-label="近30天上行和下行流量趋势"></canvas>
             </div>
           </div>
-          <canvas id="chart" class="chart-box" height="160" role="img" aria-label="近30天上行和下行流量趋势"></canvas>
-          <div class="chart-legend">
-            <span><i class="swatch" style="background:var(--color-accent)"></i>上行</span>
-            <span><i class="swatch" style="background:var(--color-gold)"></i>下行</span>
+
+          <div class="card top-card" data-spotlight>
+            <div class="card-head">
+              <div>
+                <h2>流量排行</h2>
+                <div class="desc">本月各节点用量</div>
+              </div>
+            </div>
+            <div id="topNodes">
+              <div class="sk-table">
+                <div class="sk-row"><div class="sk circle"></div><div class="sk-col"><div class="sk line" style="width:36%"></div><div class="sk sub" style="width:60%"></div></div></div>
+                <div class="sk-row"><div class="sk circle"></div><div class="sk-col"><div class="sk line" style="width:30%"></div><div class="sk sub" style="width:54%"></div></div></div>
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div class="card" style="margin-top:24px">
-          <div class="card-head"><div><h2>流量排行</h2><div class="desc">本月各节点用量</div></div></div>
-          <div id="topNodes"></div>
-        </div>
-      </section>
-
-      <!-- 节点 -->
-      <section id="view-nodes" class="view hidden">
-        <div id="hostWarn"></div>
-        <div class="nodes-layout">
-          <div class="node-workspace card">
+        <!-- ================= 节点 ================= -->
+        <section id="view-nodes" class="view v3-view" hidden>
+          <div id="hostWarn"></div>
+          <div class="card node-workspace" data-spotlight>
             <div class="card-head nodes-toolbar">
-              <div><h2>我的节点</h2><div class="desc" id="nodesSummary">正在加载节点…</div></div>
-              <button class="btn" id="addNodeBtn"><span data-icon="plus"></span>添加节点</button>
+              <div>
+                <h2>我的节点</h2>
+                <div class="desc" id="nodesSummary">正在加载节点…</div>
+              </div>
+              <button class="btn glow-btn sm" id="addNodeBtn" type="button"><span data-icon="plus"></span>添加节点</button>
             </div>
-            <div class="table-wrap" id="nodeTable"></div>
-            <details class="relay-note"><summary>关于中转连接</summary><p>纯 TCP 四层透传。GOST 负责端口转发与流量管控；Reality / VLESS 握手端到端直达落地机，落地机无需安装 GOST。</p></details>
+            <div class="table-wrap" id="nodeTable">
+              <div class="sk-table node-sk">
+                <div class="sk-row"><div class="sk circle"></div><div class="sk-col"><div class="sk line" style="width:32%"></div><div class="sk sub" style="width:56%"></div></div><div class="sk chip"></div></div>
+                <div class="sk-row"><div class="sk circle"></div><div class="sk-col"><div class="sk line" style="width:28%"></div><div class="sk sub" style="width:50%"></div></div><div class="sk chip"></div></div>
+              </div>
+            </div>
+            <details class="relay-note">
+              <summary>关于中转连接</summary>
+              <p>纯 TCP 四层透传。GOST 负责端口转发与流量管控；Reality / VLESS 握手端到端直达落地机，落地机无需安装 GOST。</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- ================= 通知 ================= -->
+        <section id="view-notify" class="view v3-view" hidden>
+          <div class="card" data-spotlight>
+            <div class="card-head">
+              <div>
+                <h2>Telegram 通知</h2>
+                <div class="desc">通过 Telegram Bot 发送通知，仅主动推送、不建立长连接</div>
+              </div>
+            </div>
+
+            <div class="notice tg-state-notice">
+              <label class="switch">
+                <input type="checkbox" id="tgEnabled">
+                <span class="track"></span>
+                <span><span class="txt">启用通知</span><span class="desc">节点上下线、流量预警、负载告警与面板启停将通过 Telegram 推送</span></span>
+              </label>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="tgToken">Bot Token</label>
+                <input id="tgToken" type="text" placeholder="123456:ABC-DEF...（留空不修改）">
+                <div class="hint">向 @BotFather 创建机器人后获得</div>
+              </div>
+              <div class="field">
+                <label for="tgChat">Chat ID</label>
+                <input id="tgChat" type="text" placeholder="如 123456789 或 -1001234567890">
+                <div class="hint">多个 Chat ID 用英文逗号分隔</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="tgApiBase">API 地址</label>
+                <input id="tgApiBase" type="text" placeholder="https://api.telegram.org">
+                <div class="hint">服务器无法直连 Telegram 时可填自建反代地址</div>
+              </div>
+              <div class="field">
+                <label for="tgCooldown">同类通知冷却（秒）</label>
+                <input id="tgCooldown" type="number" min="0" step="60" placeholder="600">
+                <div class="hint">同一事件在该时间内只发一次，避免轰炸</div>
+              </div>
+            </div>
+
+            <div class="section-label">通知事件</div>
+            <div class="event-grid" id="tgEvents"></div>
+
+            <div class="section-label">预警阈值</div>
+            <div class="row thresholds-row">
+              <div class="field">
+                <label for="thTraffic">流量预警（%）</label>
+                <input id="thTraffic" type="text" placeholder="80,95">
+                <div class="hint">配额用量达到该比例时提醒，逗号分隔</div>
+              </div>
+              <div class="field">
+                <label for="thCPU">CPU 负载（%）</label>
+                <input id="thCPU" type="number" min="0" max="100" step="1">
+              </div>
+              <div class="field">
+                <label for="thMem">内存占用（%）</label>
+                <input id="thMem" type="number" min="0" max="100" step="1">
+              </div>
+              <div class="field">
+                <label for="thDisk">磁盘占用（%）</label>
+                <input id="thDisk" type="number" min="0" max="100" step="1">
+              </div>
+            </div>
+            <div class="hint">阈值为 0 表示不提醒；负载类通知按上面设置的冷却时间限频。</div>
+
+            <div class="form-actions">
+              <button class="btn secondary sm" id="tgTestBtn" type="button"><span data-icon="send"></span>发送测试</button>
+              <button class="btn sm" id="tgSaveBtn" type="button"><span data-icon="save"></span>保存</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 订阅与证书 ================= -->
+        <section id="view-system" class="view v3-view" hidden>
+          <div class="card" data-spotlight>
+            <div class="card-head">
+              <div>
+                <h2>订阅入口与 TLS 证书</h2>
+                <div class="desc">独立订阅入口：在节点菜单生成专属链接；配置域名与证书后自动切 HTTPS</div>
+              </div>
+              <div class="btn-group">
+                <button class="btn secondary sm" id="issueCertBtn" type="button">申请/续期证书</button>
+                <button class="btn sm" id="saveSubBtn" type="button"><span data-icon="save"></span>保存</button>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="subPort">订阅端口</label>
+                <input id="subPort" type="number" min="1" max="65535" placeholder="8788">
+                <div class="hint">独立于面板端口的订阅监听端口，需在防火墙放通</div>
+              </div>
+              <div class="field">
+                <label for="subSuffix">路径后缀</label>
+                <input id="subSuffix" type="text" placeholder="/sub">
+                <div class="hint">订阅地址形如 <span class="mono">http(s)://主机:端口/后缀/令牌</span></div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="subDomain">订阅域名</label>
+                <input id="subDomain" type="text" placeholder="sub.example.com（留空则用 IP，HTTP）">
+                <div class="hint">填写域名并申请证书后，订阅自动切换为 HTTPS</div>
+              </div>
+              <div class="field">
+                <label for="subEmail">ACME 邮箱</label>
+                <input id="subEmail" type="text" placeholder="you@example.com">
+                <div class="hint">用于 Let's Encrypt 自动签发（域名需解析到本机、放通 80 端口）</div>
+              </div>
+            </div>
+            <div class="notice" id="subPreview"></div>
+            <div class="notice" id="certStatus"></div>
+
+            <div class="section-label" id="certAreaLabel">证书（当前生效）</div>
+            <div class="row">
+              <div class="field">
+                <label for="subTlsCert">证书（PEM）</label>
+                <textarea id="subTlsCert" class="mono-textarea" rows="4" placeholder="-----BEGIN CERTIFICATE-----"></textarea>
+              </div>
+              <div class="field">
+                <label for="subTlsKey">私钥（PEM）</label>
+                <textarea id="subTlsKey" class="mono-textarea" rows="4" placeholder="-----BEGIN PRIVATE KEY-----"></textarea>
+              </div>
+            </div>
+            <div class="hint" id="manualCertHint" style="margin-top:8px"></div>
+            <div class="btn-group" style="margin-top:12px">
+              <button class="btn ghost sm" id="copyCertBtn" type="button"><span data-icon="copy"></span>复制证书</button>
+              <button class="btn ghost sm" id="copyCertKeyBtn" type="button"><span data-icon="copy"></span>复制私钥</button>
+              <button class="btn ghost sm" id="clearCertBtn" type="button" style="display:none">清空（交回 ACME 自动）</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= 可拖动 / 伸缩 / 悬浮状态栏 ================= -->
+      <div class="statusbar gost-statusbar" id="gostStatusbar" data-mode="float" aria-label="GOST 运行状态">
+        <div class="sb-main">
+          <button class="sb-grip" id="sbGrip" type="button" title="拖动状态栏（双击复位）" aria-label="拖动状态栏"><span data-icon="drag"></span></button>
+          <div class="sb-left">
+            <span class="sb-dot" id="gostDot"></span>
+            <span class="sb-app">GOST</span>
+            <span class="sb-sep"></span>
+            <span class="sb-text" id="gostText">gost 状态检测中</span>
+          </div>
+          <button type="button" class="sb-island" id="sbIsland" aria-expanded="false" aria-label="展开主机指标" title="展开主机指标">
+            <span class="island-mini"><i></i><span id="islandMiniText">流量中枢</span></span>
+            <span class="island-full">
+              <span class="isl-metric"><b id="islCpu">—</b><small>CPU</small></span>
+              <span class="isl-sep"></span>
+              <span class="isl-metric"><b id="islMem">—</b><small>MEM</small></span>
+              <span class="isl-sep"></span>
+              <span class="isl-metric"><b id="islDisk">—</b><small>DISK</small></span>
+              <span class="isl-sep"></span>
+              <span class="isl-metric"><b id="islNodes">—</b><small>NODES</small></span>
+            </span>
+          </button>
+          <div class="sb-right">
+            <span class="sb-chip sb-public">PUBLIC <b id="sbHost">—</b></span>
+            <span class="sb-sep sb-public"></span>
+            <span class="sb-clock" id="sbClock">--:--:--</span>
+            <div class="dropdown sb-mode-dd">
+              <button class="sb-icon-btn dropdown-toggle" id="sbModeBtn" type="button" aria-expanded="false" aria-label="切换状态栏形态" title="切换状态栏形态"><span data-icon="sliders"></span></button>
+              <div class="dropdown-menu" id="sbModeMenu" role="menu">
+                <div class="menu-label">状态栏形态</div>
+                <button type="button" data-sb-mode="float" role="menuitemradio"><span data-icon="layers"></span>悬浮伸缩<span class="menu-check" data-icon="check"></span></button>
+                <button type="button" data-sb-mode="bar" role="menuitemradio"><span data-icon="columns"></span>通栏自适应<span class="menu-check" data-icon="check"></span></button>
+                <button type="button" data-sb-mode="mini" role="menuitemradio"><span data-icon="minus"></span>折叠胶囊<span class="menu-check" data-icon="check"></span></button>
+              </div>
+            </div>
           </div>
         </div>
-      </section>
-
-      <!-- 通知 -->
-      <section id="view-notify" class="view hidden">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2>Telegram 通知</h2>
-              <div class="desc">通过 Telegram Bot 发送通知，仅主动推送、不建立长连接</div>
-            </div>
-            <div class="btn-group">
-              <button class="btn secondary sm" id="tgTestBtn">发送测试</button>
-              <button class="btn sm" id="tgSaveBtn">保存</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label class="switch"><input type="checkbox" id="tgEnabled"><span class="track"></span>
-              <span><span class="txt">启用通知</span></span></label>
-          </div>
-
-          <div class="row">
-            <div class="field">
-              <label for="tgToken">Bot Token</label>
-              <input id="tgToken" type="text" placeholder="123456:ABC-DEF...（留空不修改）">
-              <div class="hint">向 @BotFather 创建机器人后获得</div>
-            </div>
-            <div class="field">
-              <label for="tgChat">Chat ID</label>
-              <input id="tgChat" type="text" placeholder="如 123456789 或 -1001234567890">
-              <div class="hint">多个 Chat ID 用英文逗号分隔</div>
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="field">
-              <label for="tgApiBase">API 地址</label>
-              <input id="tgApiBase" type="text" placeholder="https://api.telegram.org">
-              <div class="hint">服务器无法直连 Telegram 时可填自建反代地址</div>
-            </div>
-            <div class="field">
-              <label for="tgCooldown">同类通知冷却（秒）</label>
-              <input id="tgCooldown" type="number" min="0" step="60" placeholder="600">
-              <div class="hint">同一事件在该时间内只发一次，避免轰炸</div>
-            </div>
-          </div>
-
-          <div class="section-label">通知事件</div>
-          <div class="grid cols-2" id="tgEvents"></div>
-
-          <div class="section-label">预警阈值</div>
-          <div class="row">
-            <div class="field">
-              <label for="thTraffic">流量预警（%）</label>
-              <input id="thTraffic" type="text" placeholder="80,95">
-              <div class="hint">配额用量达到该比例时提醒，逗号分隔</div>
-            </div>
-            <div class="field">
-              <label for="thCPU">CPU 负载（%）</label>
-              <input id="thCPU" type="number" min="0" max="100" step="1">
-            </div>
-            <div class="field">
-              <label for="thMem">内存占用（%）</label>
-              <input id="thMem" type="number" min="0" max="100" step="1">
-            </div>
-            <div class="field">
-              <label for="thDisk">磁盘占用（%）</label>
-              <input id="thDisk" type="number" min="0" max="100" step="1">
-            </div>
-          </div>
-          <div class="hint">阈值为 0 表示不提醒；负载类通知按上面设置的冷却时间限频。</div>
-        </div>
-      </section>
-
-      <!-- 系统 -->
-      <section id="view-system" class="view hidden">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2>面板访问</h2>
-              <div class="desc">修改端口或访问路径后需要重启面板才能生效</div>
-            </div>
-            <div class="btn-group">
-              <button class="btn secondary sm" id="sysRestartBtn">重启面板</button>
-              <button class="btn sm" id="sysSaveBtn">保存</button>
-            </div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label for="sysListen">面板端口</label>
-              <input id="sysListen" type="number" min="1" max="65535" inputmode="numeric" placeholder="8787">
-              <div class="hint">直接输入端口号，例如 <span class="mono">8787</span></div>
-            </div>
-            <div class="field">
-              <label for="sysBasePath">访问路径</label>
-              <input id="sysBasePath" type="text" placeholder="/panel（留空为根路径）">
-              <div class="hint">例如填 <span class="mono">/panel</span>，访问地址变为 <span class="mono">http://IP:端口/panel/</span></div>
-            </div>
-            <div class="field">
-              <label for="sysSiteTitle">站点标题</label>
-              <input id="sysSiteTitle" type="text" maxlength="40" placeholder="Gost-WebUI">
-              <div class="hint">显示在左上角 LOGO 旁，留空恢复默认</div>
-            </div>
-          </div>
-          <div class="notice" id="sysAccessInfo"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2>账号安全</h2>
-              <div class="desc">两步验证、可信设备与登录态管理</div>
-            </div>
-            <div class="btn-group">
-              <button class="btn secondary sm" id="revokeSessionsBtn">注销其它设备</button>
-              <button class="btn sm" id="sec2faBtn">两步验证</button>
-            </div>
-          </div>
-          <div class="kv" id="secInfo"></div>
-          <div class="hint" style="margin-top:10px">两步验证使用 Google Authenticator、Microsoft Authenticator、1Password 等 App 生成的 6 位动态码；请妥善保存启用时下发的恢复码，验证器丢失时可凭恢复码登录。</div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2>服务器地址</h2>
-              <div class="desc">用于生成客户端链接；云服务器请填公网 IP 或域名</div>
-            </div>
-            <button class="btn sm" id="saveHostBtn">保存</button>
-          </div>
-          <div class="field">
-            <input id="setHost" type="text" placeholder="自动探测，如 1.2.3.4 或 relay.example.com">
-            <div class="hint">留空则自动探测公网 IP。填内网 IP 会导致客户端无法连接。</div>
-          </div>
-
-          <div class="section-label">统计设置</div>
-          <div class="row">
-            <div class="field">
-              <label for="setSample">采样间隔（秒）</label>
-              <input id="setSample" type="number" min="5" max="3600">
-            </div>
-            <div class="field">
-              <label for="setRetention">明细保留（天）</label>
-              <input id="setRetention" type="number" min="1" max="3650">
-            </div>
-            <div class="field">
-              <label for="setLogLevel">gost 日志</label>
-              <select id="setLogLevel">
-                <option value="off">关闭（日常推荐，不写任何日志）</option>
-                <option value="info">开启-info（调试用，记录连接与目标域名）</option>
-                <option value="warn">开启-warn（仅告警）</option>
-                <option value="error">开启-error（仅错误）</option>
-                <option value="debug">开启-debug（最详细，量大）</option>
-              </select>
-            </div>
-          </div>
-          <div class="hint" style="margin-bottom:8px">日常选「关闭」不留任何访问记录；需要排障时再切到 info，保存后自动重启 gost 生效。</div>
-          <button class="btn secondary sm" id="saveStatsBtn">保存统计设置</button>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2>订阅与证书</h2>
-              <div class="desc">独立订阅入口：在节点菜单生成专属链接；配置域名与证书后自动切 HTTPS</div>
-            </div>
-            <div class="btn-group">
-              <button class="btn secondary sm" id="issueCertBtn">申请/续期证书</button>
-              <button class="btn sm" id="saveSubBtn">保存</button>
-            </div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label for="subPort">订阅端口</label>
-              <input id="subPort" type="number" min="1" max="65535" placeholder="8788">
-              <div class="hint">独立于面板端口的订阅监听端口，需在防火墙放通</div>
-            </div>
-            <div class="field">
-              <label for="subSuffix">路径后缀</label>
-              <input id="subSuffix" type="text" placeholder="/sub">
-              <div class="hint">订阅地址形如 <span class="mono">http(s)://主机:端口/后缀/令牌</span></div>
-            </div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label for="subDomain">订阅域名</label>
-              <input id="subDomain" type="text" placeholder="sub.example.com（留空则用 IP，HTTP）">
-              <div class="hint">填写域名并申请证书后，订阅自动切换为 HTTPS</div>
-            </div>
-            <div class="field">
-              <label for="subEmail">ACME 邮箱</label>
-              <input id="subEmail" type="text" placeholder="you@example.com">
-              <div class="hint">用于 Let's Encrypt 自动签发（域名需解析到本机、放通 80 端口）</div>
-            </div>
-          </div>
-          <div class="notice" id="subPreview"></div>
-          <div class="notice" id="certStatus"></div>
-
-          <div class="section-label" id="certAreaLabel">证书 (当前生效)</div>
-          <div class="row">
-            <div class="field">
-              <label for="subTlsCert">证书 (PEM)</label>
-              <textarea id="subTlsCert" rows="4" placeholder="-----BEGIN CERTIFICATE-----"></textarea>
-            </div>
-            <div class="field">
-              <label for="subTlsKey">私钥 (PEM)</label>
-              <textarea id="subTlsKey" rows="4" placeholder="-----BEGIN PRIVATE KEY-----"></textarea>
-            </div>
-          </div>
-          <div class="hint" id="manualCertHint" style="margin-top:8px"></div>
-          <div class="btn-group" style="margin-top:8px">
-            <button class="btn ghost sm" id="copyCertBtn">复制证书</button>
-            <button class="btn ghost sm" id="copyCertKeyBtn">复制私钥</button>
-            <button class="btn ghost sm" id="clearCertBtn" style="display:none">清空（交回 ACME 自动）</button>
-          </div>
-
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div><h2>gost 进程</h2><div class="desc" id="gostPaths"></div></div>
-            <div class="btn-group">
-              <button class="btn secondary sm" id="gostLogsBtn">查看日志</button>
-              <button class="btn secondary sm" id="gostRestartBtn">重启 gost</button>
-            </div>
-          </div>
-          <div class="kv" id="gostInfo"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div><h2>数据备份</h2><div class="desc">导出/恢复面板数据库（节点、设置、流量统计），升级或迁移前建议先备份；恢复会自动重启面板</div></div>
-            <div class="btn-group">
-              <button class="btn secondary sm" id="backupBtn">下载备份</button>
-              <button class="btn secondary sm" id="backupFileBtn">选择备份文件</button>
-              <button class="btn sm" id="backupRestoreBtn" disabled>导入恢复</button>
-            </div>
-          </div>
-          <input type="file" id="backupFileInput" accept=".db,application/octet-stream" class="hidden">
-          <div class="hint" id="backupFileInfo" style="margin-top:6px"></div>
-        </div>
-
-      </section>
-    </div>
-    <footer class="app-footer"><span id="footerVersion">Gost-WebUI</span>    <div class="footer-status">
-      <span class="status-dot" id="gostDot"></span>
-      <span id="gostText">gost 状态检测中</span>
-    </div><span>by <a href="https://github.com/baiduxc/Gost-webui" target="_blank" rel="noopener noreferrer"><i>599</i></a></span></footer>
-  </main>
+        <button class="sb-resize" id="sbResize" type="button" aria-label="拖动调整宽度" title="拖动调整宽度"></button>
+      </div>
+    </main>
+  </div>
 </div>
 
-<div id="modal" class="modal hidden"></div>
-<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<!-- 系统设置弹窗内容：常驻 DOM（隐藏），打开时移入模态框，保证事件绑定不丢失 -->
+<div id="sysSettingsHost" hidden>
+  <div id="sysSettingsSheet" class="sys-sheet">
+    <section class="sys-pane" data-sys-pane="access">
+      <div class="card-head">
+        <div>
+          <h2>面板访问</h2>
+          <div class="desc">修改端口或访问路径后需要重启面板才能生效</div>
+        </div>
+        <div class="btn-group">
+          <button class="btn secondary sm" id="sysRestartBtn" type="button">重启面板</button>
+          <button class="btn sm" id="sysSaveBtn" type="button"><span data-icon="save"></span>保存</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="sysListen">面板端口</label>
+        <input id="sysListen" type="number" min="1" max="65535" inputmode="numeric" placeholder="8787">
+        <div class="hint">直接输入端口号，例如 <span class="mono">8787</span></div>
+      </div>
+      <div class="field">
+        <label for="sysBasePath">访问路径</label>
+        <input id="sysBasePath" type="text" placeholder="/panel（留空为根路径）">
+        <div class="hint">例如填 <span class="mono">/panel</span>，访问地址变为 <span class="mono">http://IP:端口/panel/</span></div>
+      </div>
+      <div class="field">
+        <label for="sysSiteTitle">站点标题</label>
+        <input id="sysSiteTitle" type="text" maxlength="40" placeholder="Gost-WebUI">
+        <div class="hint">显示在左上角 LOGO 旁，留空恢复默认</div>
+      </div>
+      <div class="notice" id="sysAccessInfo"></div>
+    </section>
 
+    <section class="sys-pane" data-sys-pane="host" hidden>
+      <div class="card-head">
+        <div>
+          <h2>服务器地址</h2>
+          <div class="desc">用于生成客户端链接；云服务器请填公网 IP 或域名</div>
+        </div>
+        <button class="btn sm" id="saveHostBtn" type="button"><span data-icon="save"></span>保存</button>
+      </div>
+      <div class="field">
+        <label for="setHost">对外地址</label>
+        <input id="setHost" type="text" placeholder="自动探测，如 1.2.3.4 或 relay.example.com">
+        <div class="hint">留空则自动探测公网 IP。填内网 IP 会导致客户端无法连接。</div>
+      </div>
+      <div class="section-label">统计设置</div>
+      <div class="row">
+        <div class="field">
+          <label for="setSample">采样间隔（秒）</label>
+          <input id="setSample" type="number" min="5" max="3600">
+        </div>
+        <div class="field">
+          <label for="setRetention">明细保留（天）</label>
+          <input id="setRetention" type="number" min="1" max="3650">
+        </div>
+        <div class="field">
+          <label for="setLogLevel">gost 日志</label>
+          <select id="setLogLevel">
+            <option value="off">关闭（日常推荐，不写任何日志）</option>
+            <option value="info">开启-info（调试用，记录连接与目标域名）</option>
+            <option value="warn">开启-warn（仅告警）</option>
+            <option value="error">开启-error（仅错误）</option>
+            <option value="debug">开启-debug（最详细，量大）</option>
+          </select>
+        </div>
+      </div>
+      <div class="hint" style="margin-bottom:12px">日常选「关闭」不留任何访问记录；需要排障时再切到 info，保存后自动重启 gost 生效。</div>
+      <button class="btn secondary sm" id="saveStatsBtn" type="button">保存统计设置</button>
+    </section>
+
+    <section class="sys-pane" data-sys-pane="security" hidden>
+      <div class="card-head">
+        <div>
+          <h2>账号安全</h2>
+          <div class="desc">两步验证、可信设备与登录态管理</div>
+        </div>
+      </div>
+      <div class="kv" id="secInfo"></div>
+      <div class="hint" style="margin-top:14px">两步验证使用 Google Authenticator、Microsoft Authenticator、1Password 等 App 生成的 6 位动态码；请妥善保存启用时下发的恢复码，验证器丢失时可凭恢复码登录。</div>
+      <div class="pane-actions">
+        <button class="btn secondary sm" id="revokeSessionsBtn" type="button">注销其它设备</button>
+        <button class="btn sm" id="sec2faBtn" type="button"><span data-icon="shield"></span>两步验证</button>
+      </div>
+    </section>
+
+    <section class="sys-pane" data-sys-pane="gost" hidden>
+      <div class="card-head">
+        <div>
+          <h2>gost 进程</h2>
+          <div class="desc" id="gostPaths"></div>
+        </div>
+        <div class="btn-group">
+          <button class="btn secondary sm" id="gostLogsBtn" type="button"><span data-icon="file"></span>查看日志</button>
+          <button class="btn secondary sm" id="gostRestartBtn" type="button"><span data-icon="refresh"></span>重启 gost</button>
+        </div>
+      </div>
+      <div class="kv" id="gostInfo"></div>
+    </section>
+
+    <section class="sys-pane" data-sys-pane="backup" hidden>
+      <div class="card-head">
+        <div>
+          <h2>数据备份</h2>
+          <div class="desc">导出/恢复面板数据库（节点、设置、流量统计），升级或迁移前建议先备份；恢复会自动重启面板</div>
+        </div>
+      </div>
+      <div class="btn-group backup-actions">
+        <button class="btn secondary sm" id="backupBtn" type="button"><span data-icon="download"></span>下载备份</button>
+        <button class="btn secondary sm" id="backupFileBtn" type="button"><span data-icon="upload"></span>选择备份文件</button>
+        <button class="btn sm" id="backupRestoreBtn" type="button" disabled>导入恢复</button>
+      </div>
+      <input type="file" id="backupFileInput" accept=".db,application/octet-stream" class="hidden">
+      <div class="hint" id="backupFileInfo" style="margin-top:12px"></div>
+    </section>
+  </div>
+</div>
+
+<!-- 弹窗容器 -->
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+<div id="subModal" class="modal hidden" role="dialog" aria-modal="true"></div>
+
+<script src="atlas/icons.js"></script>
+<script src="atlas/ui.js"></script>
+<script src="atlas/advanced.js"></script>
+<script src="atlas/motion.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
