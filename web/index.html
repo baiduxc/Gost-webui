@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="atlas/components.css">
 <link rel="stylesheet" href="atlas/motion.css">
 <link rel="stylesheet" href="atlas/advanced.css">
+<link rel="stylesheet" href="atlas/statusbar.css">
 <link rel="stylesheet" href="atlas/v3.css">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -362,7 +363,7 @@
       </div>
 
       <!-- ================= 可拖动 / 伸缩 / 悬浮状态栏 ================= -->
-      <div class="statusbar gost-statusbar" id="gostStatusbar" data-mode="float" aria-label="GOST 运行状态">
+      <div class="statusbar gost-statusbar sb-fixed" id="gostStatusbar" data-mode="float" data-sb-persist="gost_sb" aria-label="GOST 运行状态">
         <div class="sb-main">
           <button class="sb-grip" id="sbGrip" type="button" title="拖动状态栏（双击复位）" aria-label="拖动状态栏"><span data-icon="drag"></span></button>
           <div class="sb-left">
@@ -386,7 +387,7 @@
           <div class="sb-right">
             <span class="sb-chip sb-public">PUBLIC <b id="sbHost">—</b></span>
             <span class="sb-sep sb-public"></span>
-            <span class="sb-clock" id="sbClock">--:--:--</span>
+            <span class="sb-clock" id="sbClock" data-sb-clock>--:--:--</span>
             <div class="dropdown sb-mode-dd">
               <button class="sb-icon-btn dropdown-toggle" id="sbModeBtn" type="button" aria-expanded="false" aria-label="切换状态栏形态" title="切换状态栏形态"><span data-icon="sliders"></span></button>
               <div class="dropdown-menu" id="sbModeMenu" role="menu">
@@ -528,6 +529,7 @@
 <script src="atlas/icons.js"></script>
 <script src="atlas/ui.js"></script>
 <script src="atlas/advanced.js"></script>
+<script src="atlas/statusbar.js"></script>
 <script src="atlas/motion.js"></script>
 <script src="app.js"></script>
 </body>

@@ -5,6 +5,18 @@
 'use strict';
 
 const ICONS = {
+  list: '<path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/>',
+  book: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
+  pointer: '<path d="m4 3 16 8-7 2-2 7zM14 14l6 6"/>',
+  upRight: '<path d="M5 19 19 5M7 5h12v12"/>',
+  message: '<path d="M3 4h18v14H9l-6 4zM7 9h10M7 13h6"/>',
+  type: '<path d="M3 8V4h18v4M12 4v16M8 20h8"/>',
+  cube: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>',
+  compass: '<circle cx="12" cy="12" r="10"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/>',
+  motion: '<path d="M2 5h10a7 7 0 1 1 0 14H5M3 12h9M1 16h4"/>',
+  input: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 9v6m4-3h6"/>',
+  chart: '<path d="M4 20v-7M12 20V4m8 16V9"/>',
+  diamond: '<path d="m12 2 10 10-10 10L2 12z"/>',
   /* 导航与结构 */
   grid: '<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>',
   dashboard: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM13 3h8v6h-8zM3 21h8v-6H3z"/>',

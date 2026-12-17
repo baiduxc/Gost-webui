@@ -45,12 +45,30 @@ var UI = (function () {
   function pushOverlay(o) { stack.push(o); inertOthers(o.el); }
   function popOverlay(o) {
     stack = stack.filter(function (x) { return x !== o; });
+    $$('.select.open', o.el).forEach(function (n) { n._selectClose(); });
+    closeAllMenus();
     restoreInert(o.el);
   }
   function topOverlay() { return stack[stack.length - 1] || null; }
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
     var top = topOverlay();
+    if (e.key === 'Tab' && top) {
+      var nodes = focusables(top.el);
+      if (!nodes.length) return;
+      var first = nodes[0], last = nodes[nodes.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !nodes.includes(document.activeElement))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+      return;
+    }
+    if (e.key !== 'Escape') return;
+    if ($('.select.open, .dropdown.open')) {
+      closeAllMenus();
+      $$('.select.open').forEach(function (n) { n._selectClose(); });
+      return;
+    }
     if (top && top.onEscape) { e.preventDefault(); top.onEscape(); }
     else {
       closeAllMenus();
@@ -93,6 +111,7 @@ var UI = (function () {
     var entry = m._entry;
     m.parentNode && m.parentNode.removeChild(m);
     if (entry) popOverlay(entry);
+    if (m._onClose) m._onClose();
     if (modalPrevFocus && modalPrevFocus.isConnected) { try { modalPrevFocus.focus(); } catch (e) {} }
   }
   function modal(opts) {
@@ -114,6 +133,8 @@ var UI = (function () {
     modalEl = el('<div class="modal" data-ui-portal role="dialog" aria-modal="true"></div>');
     modalEl.appendChild(box);
     document.body.appendChild(modalEl);
+    modalEl.setAttribute('aria-label', opts.title || (box.querySelector('h2') || {}).textContent || '对话框');
+    modalEl._onClose = opts.onClose;
     var entry = { el: modalEl, onEscape: function () { opts.onCancel ? opts.onCancel() : closeModal(); } };
     modalEl._entry = entry;
     pushOverlay(entry);
@@ -133,7 +154,7 @@ var UI = (function () {
     bindAll(box);
     if (opts.onMount) opts.onMount(box, { close: closeModal });
     box.tabIndex = -1;
-    requestAnimationFrame(function () { box.focus({ preventScroll: true }); });
+    requestAnimationFrame(function () { if (!box.contains(document.activeElement)) (focusables(box).find(n => n.matches('input, textarea, select')) || box).focus({ preventScroll: true }); });
     return { el: box, close: closeModal };
   }
 
@@ -169,9 +190,10 @@ var UI = (function () {
     if (!drawerEl) return;
     var d = drawerEl; drawerEl = null;
     d.classList.remove('open');
+    if (d._entry) popOverlay(d._entry);
+    d.inert = true;
     setTimeout(function () {
       if (d.parentNode) d.parentNode.removeChild(d);
-      if (d._entry) popOverlay(d._entry);
     }, 220);
     if (drawerPrevFocus && drawerPrevFocus.isConnected) { try { drawerPrevFocus.focus(); } catch (e) {} }
   }
@@ -195,12 +217,13 @@ var UI = (function () {
     );
     drawerEl = el('<div class="drawer' + sizeCls + '" data-ui-portal></div>');
     drawerEl.appendChild(el('<div class="drawer-scrim"></div>'));
+    panel.setAttribute('aria-label', opts.title || '抽屉');
     drawerEl.appendChild(panel);
     document.body.appendChild(drawerEl);
     var entry = { el: drawerEl, onEscape: function () { (opts.onCancel || closeDrawer)(); } };
     drawerEl._entry = entry;
     pushOverlay(entry);
-    requestAnimationFrame(function () { drawerEl.classList.add('open'); });
+    requestAnimationFrame(function () { if (drawerEl === entry.el) drawerEl.classList.add('open'); });
     drawerEl.querySelector('.drawer-scrim').addEventListener('click', function () { (opts.onCancel || closeDrawer)(); });
     panel.querySelector('.drawer-close').addEventListener('click', function () { (opts.onCancel || closeDrawer)(); });
     mountIcons(panel);
@@ -219,7 +242,7 @@ var UI = (function () {
       m.style.left = '';
       m.style.top = '';
       var dd = m._owner;
-      if (dd && dd.isConnected) dd.appendChild(m);
+      if (dd && dd.isConnected) { dd.appendChild(m); dd.querySelector('.dropdown-toggle').setAttribute('aria-expanded','false'); }
       else if (m.parentNode === document.body) m.parentNode.removeChild(m);
     });
     $$('.dropdown.open').forEach(function (d) { d.classList.remove('open'); });
@@ -247,12 +270,14 @@ var UI = (function () {
         var open = menu.classList.contains('open');
         closeAllMenus();
         if (open) return;
+        menu.setAttribute('data-ui-portal','');
         if (!menu._owner) menu._owner = dd;
         if (menu.parentNode !== document.body) document.body.appendChild(menu);
         menu.style.position = 'fixed';
         menu.classList.add('open');
         dd.classList.add('open');
         trigger.setAttribute('aria-expanded', 'true');
+        menu.style.zIndex = topOverlay() ? 'calc(var(--z-modal) + 1)' : '';
         positionMenu(menu, trigger);
       });
       menu.addEventListener('click', function (e) {
@@ -273,7 +298,7 @@ var UI = (function () {
     closeAllMenus();
     // 打开的下拉：滚动时关闭，避免错位
     $$('.select').forEach(function (n) { if (n._selectClose && n.classList.contains('open')) n._selectClose(); });
-  }, true);
+  }, { passive: true });
 
   /* ------------------------------------------------------------ Tooltip */
   var tipEl = null;
@@ -285,7 +310,7 @@ var UI = (function () {
         hideTip();
         var txt = t.getAttribute('data-tip');
         if (!txt) return;
-        tipEl = el('<div class="tip" role="tooltip">' + esc(txt) + '</div>');
+        tipEl = el('<div class="tip" data-ui-portal role="tooltip">' + esc(txt) + '</div>');
         document.body.appendChild(tipEl);
         var r = t.getBoundingClientRect();
         var tr = tipEl.getBoundingClientRect();
@@ -380,6 +405,9 @@ var UI = (function () {
     }
     function openPanel() {
       if (open || cfg.disabled) return;
+      $$('.select.open').forEach(function (n) { if (n._selectClose) n._selectClose(); });
+      closeAllMenus();
+      if (searchEl) { searchEl.value = ''; query = ''; }
       open = true;
       node.classList.add('open');
       trigger.setAttribute('aria-expanded', 'true');
@@ -387,12 +415,13 @@ var UI = (function () {
         return multiple ? value.indexOf(o.value) >= 0 : o.value === value;
       }));
       renderOptions();
-      if (searchEl) { searchEl.value = ''; query = ''; }
       // 浮层挂到 body：避开卡片 backdrop-filter / 表格 overflow 造成的裁剪与坐标劫持
+      panel.setAttribute('data-ui-portal','');
       document.body.appendChild(panel);
       panel.classList.add('fixed', 'open');
+      if (topOverlay()) panel.style.zIndex = 'calc(var(--z-modal) + 1)';
       positionPanel();
-      if (searchEl) setTimeout(function () { searchEl.focus(); }, 20);
+      if (searchEl) setTimeout(function () { if (open) searchEl.focus(); }, 20);
     }
     function positionPanel() {
       var r = node.getBoundingClientRect();
@@ -444,23 +473,31 @@ var UI = (function () {
       });
       searchEl.addEventListener('click', function (e) { e.stopPropagation(); });
     }
-    trigger.addEventListener('keydown', function (e) {
+    function onKey(e) {
+      if (e.isComposing) return;
       var list = filtered();
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         if (!open) return openPanel();
+        if (!list.length) return;
         cursor = (cursor + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
         renderOptions();
         var c = optionsEl.querySelector('.option.cursor');
         if (c) c.scrollIntoView({ block: 'nearest' });
       } else if (e.key === 'Enter') {
-        if (!open) return openPanel();
         e.preventDefault();
+        if (!open) return openPanel();
         if (list[cursor]) choose(list[cursor]);
-      } else if (e.key === 'Escape') {
+      } else if (e.key === 'Escape' || e.key === 'Tab') {
+        if (open && e.key === 'Escape') e.stopPropagation();
         closePanel();
+        trigger.focus({preventScroll:true});
       }
-    });
+    }
+    trigger.addEventListener('keydown', onKey);
+    if (searchEl) searchEl.addEventListener('keydown', onKey);
+    trigger.disabled = !!cfg.disabled;
+    trigger.setAttribute('aria-expanded','false');
     renderValue(); renderOptions();
     return {
       el: node,
@@ -675,11 +712,17 @@ var UI = (function () {
       });
     }
     function addFiles(fl) {
-      Array.prototype.forEach.call(fl, function (f) { files.push(f); });
+      Array.prototype.forEach.call(fl, function (f) {
+        if (input && input.accept === 'image/*' && !f.type.startsWith('image/')) { toast('请选择图片文件', 'warn'); return; }
+        files.push(f);
+      });
       renderList();
       if (cfg.onChange) cfg.onChange(files.slice());
     }
-    node.addEventListener('click', function () { if (input) input.click(); });
+    node.addEventListener('click', function (e) { if (input && e.target !== input) input.click(); });
+    node.addEventListener('keydown', function (e) {
+      if (e.target === node && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); input.click(); }
+    });
     if (input) {
       input.addEventListener('change', function () { addFiles(input.files); input.value = ''; });
     }
@@ -744,35 +787,47 @@ var UI = (function () {
     var node = typeof root === 'string' ? $(root) : root;
     if (!node) return null;
     cfg = cfg || {};
-    var page = cfg.page || 1;
-    var total = Math.max(1, Math.ceil((cfg.total || 0) / (cfg.pageSize || 10)));
-    function render() {
-      var btns = [];
-      btns.push('<button type="button" data-p="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + ' aria-label="上一页">' + icon('chevronLeft', 'sm') + '</button>');
-      var list = [];
-      for (var i = 1; i <= total; i++) {
-        if (i === 1 || i === total || Math.abs(i - page) <= 1) list.push(i);
-        else if (list[list.length - 1] !== '…') list.push('…');
+    var total = Math.max(1, Math.ceil((cfg.total || 0) / Math.max(1,cfg.pageSize || 10)));
+    var limit = n => Math.min(total, Math.max(1, Math.floor(Number(n)||1)));
+    var page = limit(cfg.page);
+    var variant = ['round','outline','simple','jump','text'].includes(cfg.variant)?cfg.variant:'default';
+    function setPage(value,silent){
+      const next=limit(value);
+      if(page===next)return;
+      const focused=node.contains(document.activeElement);
+      page=next;
+      render();
+      if(focused)node.querySelector('[aria-current],input,button:not(:disabled)')?.focus({preventScroll:true});
+      if(!silent&&cfg.onChange)cfg.onChange(page);
+    }
+    function render(){
+      const text=variant==='text';
+      const button=(n,html,label='')=>`<button type="button" data-p="${n}" ${n<1||n>total?'disabled':''} ${n===page?'aria-current="page"':''} aria-label="${label||'第 '+n+' 页'}">${html}</button>`;
+      const parts=[button(page-1,text?'上一页':icon('chevronLeft','sm'),'上一页')];
+      if(variant==='jump'){
+        parts.push(`<input type="number" aria-label="跳转页码" min="1" max="${total}" value="${page}"><span>/ ${total}</span>`);
+      }else if(variant==='simple'||text){
+        parts.push(`<output>${page} / ${total}</output>`);
+      }else{
+        let last=0;
+        for(const n of new Set([1,page-1,page,page+1,total])){
+          if(n<1||n>total)continue;
+          if(last&&n>last+1)parts.push('<span class="gap">…</span>');
+          parts.push(button(n,n));last=n;
+        }
       }
-      list.forEach(function (i) {
-        if (i === '…') return btns.push('<span class="gap">…</span>');
-        btns.push('<button type="button" data-p="' + i + '"' + (i === page ? ' aria-current="page"' : '') + '>' + i + '</button>');
-      });
-      btns.push('<button type="button" data-p="' + (page + 1) + '"' + (page >= total ? ' disabled' : '') + ' aria-label="下一页">' + icon('chevronRight', 'sm') + '</button>');
-      node.className = 'pager';
-      node.innerHTML = btns.join('');
-      $$('button[data-p]', node).forEach(function (b) {
-        b.addEventListener('click', function () {
-          var p = Number(b.getAttribute('data-p'));
-          if (p < 1 || p > total || p === page) return;
-          page = p;
-          render();
-          if (cfg.onChange) cfg.onChange(page);
-        });
-      });
+      parts.push(button(page+1,text?'下一页':icon('chevronRight','sm'),'下一页'));
+      node.className='pager pager-'+variant;
+      node.innerHTML=parts.join('');
+      $$('button[data-p]',node).forEach(b=>b.onclick=()=>setPage(b.dataset.p));
+      const jump=$('input',node);
+      if(jump){
+        jump.onchange=()=>{setPage(jump.value);jump.value=page;};
+        jump.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();jump.onchange();}};
+      }
     }
     render();
-    return { el: node, setPage: function (p, silent) { page = p; render(); if (!silent && cfg.onChange) cfg.onChange(p); }, getPage: function () { return page; } };
+    return {el:node,setPage,getPage:()=>page};
   }
 
   /* ------------------------------------------------------------ Tabs */
@@ -860,7 +915,7 @@ var UI = (function () {
       var ta = document.createElement('textarea');
       ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { toast('复制失败，请手动复制', 'err'); }
+      try { if (!document.execCommand('copy')) throw Error(); done(); } catch (e) { toast('复制失败，请手动复制', 'err'); }
       document.body.removeChild(ta);
     };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(fallback);
@@ -870,7 +925,7 @@ var UI = (function () {
   function theme(mode) {
     if (mode) {
       document.documentElement.setAttribute('data-theme', mode);
-      localStorage.setItem('atlas_theme', mode);
+      try { localStorage.setItem('atlas_theme', mode); } catch {}
     }
     var cur = document.documentElement.getAttribute('data-theme') || 'light';
     $$('[data-theme-toggle]').forEach(function (b) {
@@ -881,7 +936,7 @@ var UI = (function () {
   }
   function initTheme() {
     var q = new URLSearchParams(location.search).get('theme');
-    var t = (q === 'light' || q === 'dark') ? q : (localStorage.getItem('atlas_theme') || 'light');
+    var t = (q === 'light' || q === 'dark') ? q : (function () { try { return localStorage.getItem('atlas_theme') || 'light'; } catch { return 'light'; } })();
     document.documentElement.setAttribute('data-theme', t);
     theme(t);
     $$('[data-theme-toggle]').forEach(function (b) {

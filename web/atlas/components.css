@@ -665,7 +665,7 @@ th[aria-sort="descending"] .sort-ind { opacity: 1; color: var(--color-accent); t
    20. Toast
    ====================================================================== */
 .toast-stack {
-  position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: calc(34px + var(--sb-toast-offset, 0px)); transform: translateX(-50%);
   z-index: var(--z-toast); display: flex; flex-direction: column-reverse; gap: 8px;
   align-items: center; pointer-events: none;
 }
@@ -935,7 +935,7 @@ pre.logs { padding: 16px; }
   .nav { gap: 0; }
   .nav a { padding: 8px 12px; font-size: 12.5px; letter-spacing: -.01em; }
   .kv { grid-template-columns: 84px 1fr; }
-  .toast-stack { bottom: 24px; }
+  .toast-stack { bottom: calc(24px + var(--sb-toast-offset, 0px)); }
   .table-toolbar { gap: 8px; }
   .table-toolbar .search { flex-basis: 100%; }
   .otp input { width: 42px; }

@@ -8,6 +8,24 @@
    ========================================================================== */
 
 :root {
+  /* v4 · 语义映射。密度作用于局部容器，主题挂在根元素。 */
+  --surface-panel: var(--color-surface);
+  --surface-control: var(--color-surface-strong);
+  --line-subtle: var(--color-border-light);
+  --text-muted: var(--color-text-secondary);
+  --action-primary: var(--color-accent);
+  --action-quiet: var(--color-accent-soft);
+  --density-gap: var(--space-lg);
+  --density-control: var(--control-h);
+  --density-text: var(--text-body);
+  --radius-panel: var(--radius-lg);
+  --radius-field: var(--radius-sm);
+  --duration-ambient: 12s;
+  --doc-bar: 72px;
+  --doc-rail: clamp(214px, 17vw, 286px);
+  --doc-inset: clamp(24px, 3.2vw, 72px);
+  --media-dark: #101713;
+  --media-ink: #fafafa;
   /* ---------- 表面与文字 ---------- */
   --color-bg: #ececee;
   --color-surface: #fafafa;
@@ -15,15 +33,15 @@
   --color-surface-secondary: #f0f0f1;
   --color-text-primary: #1c1c1e;
   --color-text-secondary: #5a5a5e;
-  --color-text-tertiary: #77777d;
+  --color-text-tertiary: #68686e;
 
   /* ---------- 描边 ---------- */
   --color-border: rgba(28, 28, 30, .10);
   --color-border-light: rgba(28, 28, 30, .07);
 
   /* ---------- 唯一强调色 ---------- */
-  --color-accent: #2e9e6b;
-  --color-accent-soft: rgba(46, 158, 107, .14);
+  --color-accent: #16794f;
+  --color-accent-soft: rgba(22, 121, 79, .14);
   --color-accent-inverse: #ffffff;
 
   /* ---------- 次要数据与语义色 ---------- */
@@ -138,6 +156,24 @@
   --glass-blur: 18px;
   --glass-shadow: 0 0 0 0 transparent;   /* 状态栏 / 控制台 / 播放器 / 停靠栏不投影 */
 
+  /* ---------- 状态栏（v3.5） ---------- */
+  --sb-w-float: 480px;                 /* 悬浮形态默认宽 */
+  --sb-w-min: 360px;                   /* 可调最小宽 */
+  --sb-w-max: 720px;                   /* 可调最大宽 */
+  --sb-w-expanded: 580px;              /* 悬浮形态横向展开指标时宽度 */
+  --sb-w-island-open: 320px;           /* 动态岛展开宽度 */
+  --sb-h: 50px;                        /* 状态栏高度 */
+  --sb-radius: 15px;
+  --sb-radius-pill: 999px;
+  --sb-edge: 8px;                      /* 拖动边界 */
+  --sb-anchor-left: 272px;             /* 固定悬浮时左侧锚点（V3 侧栏 244 + 28） */
+  --sb-anchor-bottom: 16px;
+  --sb-dur-width: 420ms;               /* 宽度 / 形变过渡 */
+  --sb-dur-expand: 520ms;              /* 展开指标 */
+  --sb-ease-width: var(--ease-fluid);
+  --sb-orb-size: 58px;                 /* 圆形气泡直径 */
+  --sb-msg-w: 300px;                   /* 气泡消息框宽度 */
+
   /* ---------- v2 进阶组件动效 ---------- */
   --dur-window: 420ms;                /* 悬浮窗开关 */
   --dur-popover: 260ms;               /* 下拉窗弹出 */
@@ -161,7 +197,7 @@
   --color-surface-secondary: #1d1e21;
   --color-text-primary: #f2f2f3;
   --color-text-secondary: #a9aaaf;
-  --color-text-tertiary: #8b8c92;
+  --color-text-tertiary: #a2a3aa;
   --color-border: rgba(255, 255, 255, .09);
   --color-border-light: rgba(255, 255, 255, .06);
   --color-accent: #3ecf8e;
@@ -188,4 +224,25 @@
   --win-shadow: 0 0 0 0 transparent;
   --win-shadow-active: 0 0 0 0 transparent;
   color-scheme: dark;
+}
+
+
+[data-density="compact"] {
+  --density-gap: var(--space-sm);
+  --density-control: var(--control-h-xs);
+  --density-text: var(--text-caption);
+}
+[data-density="comfortable"] {
+  --density-gap: var(--space-2xl);
+  --density-control: var(--control-h);
+  --density-text: var(--text-h3);
+}
+@media(max-width:760px) {
+  :root { --doc-bar: 106px; --doc-inset: var(--space-lg); }
+}
+:root {
+  --composer-max: 640px;
+  --bubble-width: 76%;
+  --motion-loop: 2.4s;
+  --motion-impact: 680ms;
 }

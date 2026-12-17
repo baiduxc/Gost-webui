@@ -300,3 +300,56 @@
   .motion-on [data-reveal] { opacity: 1 !important; transform: none !important; }
   .dock:hover .dock-item, .dock:hover .dock-item:hover { transform: none; }
 }
+
+/* 可独立使用的动效组件 */
+.at-fx {min-height:168px;display:grid;place-items:center;align-content:center;gap:var(--space-lg);padding:var(--space-lg);overflow:hidden;isolation:isolate}
+.at-fx>button:not(.btn) {position:relative;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:var(--radius-panel);max-width:100%}
+.at-fx [data-face],.fx-back {display:inline-flex;gap:var(--space-sm);align-items:center;justify-content:center;padding:14px 24px;background:var(--color-text-primary);color:var(--surface-control);border-radius:var(--radius-panel);font-size:15px;font-weight:600;min-width:126px;line-height:1.5}
+.at-fx[data-alt] [data-face],.fx-back {background:var(--surface-control);color:var(--color-text-primary);border-radius:var(--radius-pill);border:1px solid var(--color-border)}
+.at-fx.is-on [data-face],.at-fx .fx-back {background:var(--action-primary);color:var(--color-accent-inverse)}
+.at-fx[data-effect=ripple] button {overflow:hidden}
+.at-fx[data-effect=ripple].playing button:after {content:"";position:absolute;width:200%;aspect-ratio:1;left:var(--fx-x);top:var(--fx-y);background:var(--surface-control);border-radius:var(--radius-pill);animation:at-ripple var(--motion-impact) var(--ease-fluid) both;pointer-events:none}
+@keyframes at-ripple {from{transform:translate(-50%,-50%) scale(0);opacity:.75}to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.at-fx:is([data-effect=magnet],[data-effect=tilt]) [data-face] {transition:transform var(--dur-dock) var(--ease-spring);pointer-events:none}
+.at-fx:is([data-effect=magnet],[data-effect=tilt]) button:active [data-face] {scale:.94}
+.at-fx[data-effect=tilt] [data-face],.at-fx[data-effect=flip] :is([data-face],.fx-back) {width:min(220px,100%);min-height:106px;background-image:linear-gradient(125deg,transparent 15%,var(--glass-bg) 160%);letter-spacing:.06em;border-radius:var(--radius-xl)}
+.at-fx[data-effect=flip] button {transform-style:preserve-3d;transition:transform var(--dur-fluid) var(--ease-spring);width:220px}
+.at-fx[data-effect=flip] :is([data-face],.fx-back) {backface-visibility:hidden}
+.at-fx .fx-back {position:absolute;inset:0;transform:rotateY(180deg)}
+.at-fx[data-effect=flip].is-on button {transform:perspective(600px) rotateY(180deg)}
+.at-fx[data-effect=flip][data-alt] .fx-back {transform:rotateX(180deg)}
+.at-fx[data-effect=flip][data-alt].is-on button {transform:perspective(600px) rotateX(180deg)}
+.at-fx:is([data-effect=countup],[data-effect=scramble]) [data-face] {font:550 clamp(20px,4vw,36px)/1 var(--font-mono);letter-spacing:-.04em}
+.at-fx[data-effect=like].is-on .icon {fill:currentColor}
+.at-fx[data-effect=like].playing .icon,.at-fx[data-effect=success].playing .icon {animation:at-pop var(--motion-impact) var(--ease-spring)}
+@keyframes at-pop {0%{transform:scale(.45)}50%{transform:scale(1.45)}to{transform:scale(1)}}
+.at-fx[data-effect=like].playing i {position:absolute;top:50%;left:50%;width:6px;height:6px;background:var(--action-primary);border-radius:var(--radius-pill);animation:at-burst var(--motion-impact) var(--ease-fluid) both}
+@keyframes at-burst {from{transform:rotate(var(--angle)) translateY(-20px)}to{transform:rotate(var(--angle)) translateY(-88px) scale(.2);opacity:0}}
+.at-fx[data-effect=success] [data-face] {transition:background-color var(--dur-expand),border-radius var(--dur-expand),min-width var(--dur-expand) var(--ease-spring)}
+.at-fx[data-effect=success].is-on [data-face] {border-radius:var(--radius-pill);min-width:168px}
+.at-fx[data-effect=shake].playing .icon {transform-origin:50% 10%;animation:at-shake var(--motion-impact) var(--ease-standard)}
+@keyframes at-shake {15%,45%{transform:rotate(32deg)}30%,60%{transform:rotate(-24deg)}75%{transform:rotate(10deg)}}
+.at-fx[data-effect=wipe].playing [data-face] {animation:at-wipe var(--dur-reveal) var(--ease-fluid)}
+.at-fx[data-effect=wipe][data-alt].playing [data-face] {animation-name:at-iris}
+@keyframes at-wipe {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes at-iris {from{clip-path:circle(0 at center)}to{clip-path:circle(80% at center)}}
+.fx-tape {width:min(100%,490px);overflow:hidden;mask-image:linear-gradient(to right,transparent,currentColor 14%,currentColor 86%,transparent)}
+.fx-tape>div {display:flex;width:max-content;animation:at-tape var(--duration-ambient) linear infinite}
+.fx-tape span {white-space:nowrap;padding-right:2em;font:600 19px var(--font-display)}
+.at-fx[data-alt] .fx-tape>div {animation-direction:reverse}
+@keyframes at-tape {to{transform:translateX(-50%)}}
+.fx-points {display:flex;align-items:center;gap:5px;min-height:44px}
+.fx-points i {display:block;background:currentColor;border-radius:var(--radius-pill);animation:at-wave var(--motion-loop) ease-in-out infinite;animation-delay:calc(var(--n)*-115ms)}
+.at-fx[data-effect=wave] i {width:4px;height:36px}
+.at-fx[data-alt] .fx-points {color:var(--action-primary)}
+@keyframes at-wave {0%,50%,100%{transform:scaleY(.2)}25%,75%{transform:scaleY(1)}}
+.at-fx[data-effect=typing] i {width:8px;height:8px;animation-name:at-typing;animation-duration:var(--dur-shimmer)}
+@keyframes at-typing {0%,65%,100%{transform:translateY(0);opacity:.35}32%{transform:translateY(-7px);opacity:1}}
+.at-fx[data-effect=pulse] .fx-points {position:relative;justify-content:center;width:48px;height:48px;background:var(--action-quiet);color:var(--action-primary);border-radius:var(--radius-pill)}
+.at-fx[data-effect=pulse] i {position:absolute;inset:0;background:none;border:1px solid currentColor;animation:at-pulse var(--motion-loop) ease-out infinite;animation-delay:calc(var(--n)*-800ms)}
+@keyframes at-pulse {to{transform:scale(1.85);opacity:0}}
+.at-fx.is-on :is(.fx-points i,.fx-tape>div),.fx-tape:hover>div {animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+ .at-fx *,.at-fx *::after {animation:none!important;transition:none!important}
+ .at-fx:is([data-effect=tilt],[data-effect=magnet]) [data-face] {transform:none!important}
+}

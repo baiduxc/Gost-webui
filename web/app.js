@@ -33,7 +33,7 @@ let state = {
   lastParsed: null,
   timer: null,
   sysSheetOpen: false,
-  statusbar: null,
+  statusbarApi: null,
 };
 
 /* ---------------- 工具 ---------------- */
@@ -215,14 +215,11 @@ function positionTabsFluid(el, animate) {
   blob.classList.add('ready');
 }
 
-// 页面级交互：状态栏（拖动 / 伸缩 / 悬浮 / 折叠）、图表重播、时钟、滚动磨砂
-const SB_MODES = { float: '悬浮伸缩', bar: '通栏自适应', mini: '折叠胶囊' };
-const SB_MIN_W = 360, SB_MAX_W = 720, SB_DEF_W = 480;
-
+// 页面级交互：官方 Atlas StatusBar 组件、图表重播、滚动磨砂
 function bindChrome() {
-  const island = $('#sbIsland');
-  if (island) {
-    island.addEventListener('click', () => toggleSbIsland());
+  if (window.StatusBar) {
+    if (StatusBar.setSound) StatusBar.setSound(false); // 后台面板默认静音，避免误触提示音
+    state.statusbarApi = StatusBar.statusbar($('#gostStatusbar'), { persistKey: 'gost_sb' });
   }
   const replay = $('#chartReplayBtn');
   if (replay) {
@@ -234,253 +231,21 @@ function bindChrome() {
       }
     });
   }
-  updateClock();
-  setInterval(updateClock, 1000);
   const onScroll = () => document.body.classList.toggle('scrolled', (window.scrollY || document.documentElement.scrollTop) > 4);
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
   window.addEventListener('resize', () => {
     clearTimeout(window._navTimer);
-    window._navTimer = setTimeout(() => { positionNavIndicator(); layoutSb(); }, 120);
+    window._navTimer = setTimeout(positionNavIndicator, 120);
   });
+  // 官方组件在 Esc 时会检查页面是否存在 .modal（隐藏的弹窗容器也会命中），这里按可见弹窗补一层收起逻辑
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    const isl = $('#sbIsland');
-    if (!isl || !isl.classList.contains('open')) return;
+    const api = state.statusbarApi;
+    if (!api || !api.getState().expanded) return;
     const anyModal = ['#modal', '#subModal'].some(sel => { const m = $(sel); return m && !m.classList.contains('hidden'); });
-    if (!anyModal) closeSbIsland();
+    if (!anyModal) api.expand(false);
   });
-  document.addEventListener('click', e => {
-    const btn = e.target.closest('[data-sb-mode]');
-    if (!btn) return;
-    applySbMode(btn.dataset.sbMode, true);
-  });
-  initStatusbar();
-}
-
-function initStatusbar() {
-  const sb = $('#gostStatusbar');
-  if (!sb) return;
-  const st = state.statusbar = { mode: 'float', width: SB_DEF_W, pos: null, customPos: false };
-  try {
-    const m = localStorage.getItem('gost_sb_mode');
-    if (SB_MODES[m]) st.mode = m;
-    const w = parseInt(localStorage.getItem('gost_sb_width') || '0', 10);
-    if (w >= SB_MIN_W && w <= SB_MAX_W) st.width = w;
-    const p = JSON.parse(localStorage.getItem('gost_sb_pos') || 'null');
-    if (p && typeof p.x === 'number' && typeof p.y === 'number') { st.pos = { x: p.x, y: p.y }; st.customPos = true; }
-  } catch (e) { /* 忽略存储异常 */ }
-  applySbMode(st.mode, false, true);
-  const grip = $('#sbGrip');
-  if (grip) {
-    grip.addEventListener('pointerdown', startSbDrag);
-    grip.addEventListener('dblclick', resetStatusbar);
-    grip.addEventListener('keydown', e => {
-      if (e.key === 'Home') { e.preventDefault(); resetStatusbar(); return; }
-      const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
-      if (!keys.includes(e.key)) return;
-      e.preventDefault();
-      const step = e.shiftKey ? 24 : 8;
-      const r = sb.getBoundingClientRect();
-      let x = r.left, y = r.top;
-      if (e.key === 'ArrowLeft') x -= step;
-      if (e.key === 'ArrowRight') x += step;
-      if (e.key === 'ArrowUp') y -= step;
-      if (e.key === 'ArrowDown') y += step;
-      st.customPos = true;
-      st.pos = { x: Math.max(8, Math.min(x, window.innerWidth - r.width - 8)), y: Math.max(8, Math.min(y, window.innerHeight - r.height - 8)) };
-      layoutSb();
-      saveSbState();
-    });
-  }
-  const resize = $('#sbResize');
-  if (resize) {
-    resize.addEventListener('pointerdown', startSbResize);
-    resize.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault();
-      if (st.mode !== 'float') return;
-      closeSbIsland();
-      const maxW = Math.max(280, Math.min(SB_MAX_W, window.innerWidth - 24));
-      const step = e.shiftKey ? 48 : 16;
-      st.width = Math.max(Math.min(SB_MIN_W, maxW), Math.min(st.width + (e.key === 'ArrowRight' ? step : -step), maxW));
-      layoutSb();
-      saveSbState();
-    });
-  }
-  // 折叠胶囊形态：点击空白区域展开回悬浮形态
-  sb.addEventListener('click', e => {
-    if (sb.dataset.mode !== 'mini') return;
-    if (e.target.closest('button, a, input, .dropdown, .dropdown-menu')) return;
-    applySbMode('float', true);
-  });
-}
-
-function applySbMode(mode, persist = true, silent = false) {
-  const sb = $('#gostStatusbar'), st = state.statusbar;
-  if (!sb || !st) return;
-  if (!SB_MODES[mode]) mode = 'float';
-  st.mode = mode;
-  sb.dataset.mode = mode;
-  if (mode === 'mini') closeSbIsland();
-  if (persist) { try { localStorage.setItem('gost_sb_mode', mode); } catch (e) {} }
-  $$('#sbModeMenu [data-sb-mode]').forEach(b => b.setAttribute('aria-checked', b.dataset.sbMode === mode ? 'true' : 'false'));
-  const btn = $('#sbModeBtn');
-  if (btn) btn.title = '切换状态栏形态（当前：' + SB_MODES[mode] + '）';
-  layoutSb();
-  if (persist && !silent) toast('状态栏形态：' + SB_MODES[mode]);
-}
-
-function layoutSb() {
-  const sb = $('#gostStatusbar'), st = state.statusbar;
-  if (!sb || !st) return;
-  const vw = window.innerWidth, vh = window.innerHeight;
-  if (st.mode === 'bar') {
-    sb.style.left = ''; sb.style.top = ''; sb.style.right = ''; sb.style.bottom = ''; sb.style.width = '';
-    return;
-  }
-  const maxW = Math.max(280, Math.min(SB_MAX_W, vw - 24));
-  const minW = Math.min(SB_MIN_W, maxW);
-  st.width = Math.max(minW, Math.min(st.width || SB_DEF_W, maxW));
-  sb.style.width = st.mode === 'float' ? st.width + 'px' : '';
-  if (st.customPos && st.pos) {
-    const w = sb.offsetWidth || st.width;
-    const h = sb.offsetHeight || 50;
-    st.pos.x = Math.max(8, Math.min(st.pos.x, vw - w - 8));
-    st.pos.y = Math.max(8, Math.min(st.pos.y, vh - h - 8));
-    sb.style.left = st.pos.x + 'px';
-    sb.style.top = st.pos.y + 'px';
-    sb.style.right = 'auto';
-    sb.style.bottom = 'auto';
-  } else {
-    sb.style.left = (vw > 900 ? 272 : 12) + 'px';
-    sb.style.right = 'auto';
-    sb.style.top = 'auto';
-    sb.style.bottom = (vw <= 600 ? 10 : 16) + 'px';
-  }
-}
-
-function resetStatusbar() {
-  const st = state.statusbar;
-  if (!st) return;
-  st.pos = null;
-  st.customPos = false;
-  st.width = SB_DEF_W;
-  try { localStorage.removeItem('gost_sb_pos'); localStorage.removeItem('gost_sb_width'); } catch (e) {}
-  layoutSb();
-  toast('状态栏位置与宽度已复位');
-}
-
-function saveSbState() {
-  const st = state.statusbar;
-  if (!st) return;
-  try {
-    localStorage.setItem('gost_sb_pos', JSON.stringify(st.pos || {}));
-    localStorage.setItem('gost_sb_width', String(Math.round(st.width || SB_DEF_W)));
-  } catch (e) {}
-}
-
-function startSbDrag(e) {
-  const sb = $('#gostStatusbar'), st = state.statusbar;
-  if (!sb || !st || st.mode === 'bar') return;
-  if (e.button !== undefined && e.button !== 0) return;
-  const rect = sb.getBoundingClientRect();
-  const startX = e.clientX, startY = e.clientY, origL = rect.left, origT = rect.top;
-  sb.style.left = origL + 'px';
-  sb.style.top = origT + 'px';
-  sb.style.right = 'auto';
-  sb.style.bottom = 'auto';
-  st.customPos = true;
-  let raf = 0, lastEv = null;
-  const apply = () => {
-    raf = 0;
-    if (!lastEv) return;
-    const w = sb.offsetWidth, h = sb.offsetHeight;
-    const x = Math.max(8, Math.min(origL + lastEv.clientX - startX, window.innerWidth - w - 8));
-    const y = Math.max(8, Math.min(origT + lastEv.clientY - startY, window.innerHeight - h - 8));
-    sb.style.left = x + 'px';
-    sb.style.top = y + 'px';
-  };
-  const move = ev => { lastEv = ev; if (!raf) raf = requestAnimationFrame(apply); if (ev.cancelable) ev.preventDefault(); };
-  const up = () => {
-    window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerup', up);
-    window.removeEventListener('pointercancel', up);
-    if (raf) cancelAnimationFrame(raf);
-    const r = sb.getBoundingClientRect();
-    st.pos = { x: Math.round(r.left), y: Math.round(r.top) };
-    saveSbState();
-  };
-  window.addEventListener('pointermove', move, { passive: false });
-  window.addEventListener('pointerup', up);
-  window.addEventListener('pointercancel', up);
-  if (e.cancelable) e.preventDefault();
-}
-
-function startSbResize(e) {
-  const sb = $('#gostStatusbar'), st = state.statusbar;
-  if (!sb || !st || st.mode !== 'float') return;
-  if (e.button !== undefined && e.button !== 0) return;
-  closeSbIsland();
-  const rect = sb.getBoundingClientRect();
-  const startX = e.clientX, startW = rect.width;
-  st.width = Math.round(startW);
-  sb.style.width = startW + 'px';
-  let raf = 0, lastEv = null;
-  const apply = () => {
-    raf = 0;
-    if (!lastEv) return;
-    const maxW = Math.min(SB_MAX_W, window.innerWidth - 24);
-    const minW = Math.min(SB_MIN_W, maxW);
-    const w = Math.max(minW, Math.min(startW + lastEv.clientX - startX, maxW));
-    sb.style.width = Math.round(w) + 'px';
-    st.width = Math.round(w);
-  };
-  const move = ev => { lastEv = ev; if (!raf) raf = requestAnimationFrame(apply); if (ev.cancelable) ev.preventDefault(); };
-  const up = () => {
-    window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerup', up);
-    window.removeEventListener('pointercancel', up);
-    if (raf) cancelAnimationFrame(raf);
-    saveSbState();
-    layoutSb();
-  };
-  window.addEventListener('pointermove', move, { passive: false });
-  window.addEventListener('pointerup', up);
-  window.addEventListener('pointercancel', up);
-  if (e.cancelable) e.preventDefault();
-}
-
-function toggleSbIsland(force) {
-  const island = $('#sbIsland'), sb = $('#gostStatusbar');
-  if (!island || !sb) return;
-  const open = typeof force === 'boolean' ? force : !island.classList.contains('open');
-  island.classList.toggle('open', open);
-  island.setAttribute('aria-expanded', open ? 'true' : 'false');
-  sb.classList.toggle('sb-metrics-open', open);
-  if (open) setTimeout(() => {
-    if (!island.classList.contains('open')) return;
-    const st = state.statusbar;
-    if (st && st.customPos && st.pos) {
-      const r = sb.getBoundingClientRect();
-      if (r.right > window.innerWidth - 8) { st.pos.x = Math.max(8, window.innerWidth - r.width - 8); sb.style.left = st.pos.x + 'px'; }
-      if (r.bottom > window.innerHeight - 8) { st.pos.y = Math.max(8, window.innerHeight - r.height - 8); sb.style.top = st.pos.y + 'px'; }
-      saveSbState();
-    }
-  }, 560);
-}
-function closeSbIsland() {
-  const island = $('#sbIsland'), sb = $('#gostStatusbar');
-  if (island) { island.classList.remove('open'); island.setAttribute('aria-expanded', 'false'); }
-  if (sb) sb.classList.remove('sb-metrics-open');
-}
-
-function updateClock() {
-  const el = $('#sbClock');
-  if (!el) return;
-  const d = new Date();
-  const p = x => String(x).padStart(2, '0');
-  el.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
 }
 
 // 左上角 LOGO+标题点击回概览
@@ -556,7 +321,12 @@ function showApp() {
   $('#login').classList.add('hidden');
   $('#app').classList.remove('hidden');
   renderIcons();
-  requestAnimationFrame(() => { bindNavIndicator(); positionNavIndicator(); });
+  requestAnimationFrame(() => {
+    bindNavIndicator();
+    positionNavIndicator();
+    // #app 显示后再触发一次布局刷新，让状态栏的 Toast 偏移量按真实位置计算
+    if (state.statusbarApi) state.statusbarApi.setMode(state.statusbarApi.getState().mode);
+  });
   // 右上角显示当前登录用户名
   api('api/session').then(s => {
     if (s && s.username) setUserUI(s.username);

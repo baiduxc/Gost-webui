@@ -171,6 +171,9 @@ var Motion = (function () {
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && openScene) closeScene();
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-expand][role=button]')) {
+        e.preventDefault(); e.target.click();
+      }
     });
   }
 
@@ -179,6 +182,8 @@ var Motion = (function () {
     var rect = card.getBoundingClientRect();
     var scene = document.createElement('div');
     scene.className = 'expand-scene';
+    scene.setAttribute('role','dialog');
+    scene.setAttribute('aria-label', card.getAttribute('aria-label') || '详情');
     var holder = document.createElement('div');
     holder.className = 'expand-holder';
     holder.style.cssText = 'left:' + rect.left + 'px;top:' + rect.top + 'px;width:' + rect.width + 'px;height:' + rect.height + 'px;';
@@ -194,7 +199,9 @@ var Motion = (function () {
     holder.appendChild(clone);
     holder.appendChild(close);
     scene.appendChild(holder);
+    scene.setAttribute('data-ui-portal','');
     document.body.appendChild(scene);
+    close.focus({preventScroll:true});
 
     var prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -350,16 +357,16 @@ var Motion = (function () {
       var n = cards.length;
 
       function gradientOf(i) {
-        var color = cards[i].getAttribute('data-color') || '#2e9e6b';
-        return 'radial-gradient(120% 100% at 14% 0%, ' + color + '2e, transparent 58%),' +
-               'radial-gradient(100% 90% at 92% 100%, ' + color + '1f, transparent 55%),' +
+        var color = cards[i].getAttribute('data-color') || 'var(--color-accent)';
+        return 'radial-gradient(120% 100% at 14% 0%, color-mix(in srgb, ' + color + ' 18%, transparent), transparent 58%),' +
+               'radial-gradient(100% 90% at 92% 100%, color-mix(in srgb, ' + color + ' 12%, transparent), transparent 55%),' +
                'var(--color-bg)';
       }
 
       function pageGradient(i) {
-        var color = cards[i].getAttribute('data-color') || '#2e9e6b';
-        return 'radial-gradient(85% 62% at 16% 0%, ' + color + '66, transparent 70%),' +
-               'radial-gradient(75% 62% at 94% 100%, ' + color + '40, transparent 64%),' +
+        var color = cards[i].getAttribute('data-color') || 'var(--color-accent)';
+        return 'radial-gradient(85% 62% at 16% 0%, color-mix(in srgb, ' + color + ' 40%, transparent), transparent 70%),' +
+               'radial-gradient(75% 62% at 94% 100%, color-mix(in srgb, ' + color + ' 25%, transparent), transparent 64%),' +
                'transparent';
       }
       function paintAura(first) {
@@ -534,3 +541,80 @@ var Motion = (function () {
     reduced: reduce
   };
 })();
+
+/* 展示层微交互，可逐个绑定和销毁。 */
+Motion.effect=function(root){
+  const btn=root.querySelector('button'),face=root.querySelector('[data-face]');
+  const kind=root.dataset.effect, alt=root.hasAttribute('data-alt');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const events=new AbortController(), opts={signal:events.signal};
+  const primary=face.textContent,secondary=root.dataset.next;
+  const loop=['ticker','wave','typing','pulse'].includes(kind);
+  let frame,active=false;
+  function place(e){
+    const rect=btn.getBoundingClientRect();
+    return [e.clientX-rect.left,e.clientY-rect.top,rect.width,rect.height];
+  }
+  if(['magnet','tilt'].includes(kind)){
+    btn.addEventListener('pointermove',e=>{
+      if(reduced.matches||e.pointerType==='touch')return;
+      const [x,y,w,h]=place(e),dx=x/w-.5,dy=y/h-.5;
+      face.style.transform=kind==='tilt'
+        ?`perspective(480px) rotateX(${-dy*32}deg) rotateY(${dx*36}deg)`
+        :`translate(${dx*38}px,${dy*28}px)`;
+    },opts);
+    btn.addEventListener('pointerleave',()=>face.style.removeProperty('transform'),opts);
+  }
+  function textFrame(from,to){
+    const start=performance.now(),letters=Array.from(to);
+    function draw(time){
+      const p=Math.min(1,Math.max(0,(time-start)/850));
+      if(reduced.matches||p>=1){face.textContent=to;return;}
+      face.textContent=kind==='countup'?
+        Math.round(+from+(+to-from)*(1-(1-p)**3)).toLocaleString('en-US'):
+        letters.map((letter,i)=>i<Math.floor(letters.length*p)?letter:'0123456789ABCDEF'[Math.floor(Math.random()*16)]).join('');
+      frame=requestAnimationFrame(draw);
+    }
+    frame=requestAnimationFrame(draw);
+  }
+  function toggle(e){
+    cancelAnimationFrame(frame);
+    active=!active;
+    btn.setAttribute('aria-pressed',active);
+    root.classList.toggle('is-on',active);
+    if(loop){
+      btn.textContent=active?'播放':'暂停';
+      return;
+    }
+    const next=active?secondary:primary;
+    if(kind==='ripple'){
+      const [x,y,w,h]=place(e);
+      btn.style.setProperty('--fx-x',(e.detail?x:w/2)+'px');
+      btn.style.setProperty('--fx-y',(e.detail?y:h/2)+'px');
+    }
+    if(kind==='countup'||kind==='scramble'){
+      if(!reduced.matches)textFrame(active?primary:secondary,next);
+      else face.textContent=next;
+    }else if(kind==='flip'){
+      btn.setAttribute('aria-label',next);
+    }else{
+      const label=face.querySelector('[data-label]');
+      (label||face).textContent=next;
+      if(kind==='success'||kind==='shake'){
+        face.querySelector('.icon').outerHTML=UI.icon(active?'check':(kind==='success'?'save':'bell'));
+      }
+    }
+    root.classList.remove('playing');
+    if(!reduced.matches){void root.offsetWidth;root.classList.add('playing');}
+  }
+  if(loop){
+    btn.setAttribute('aria-label','暂停或播放动画');
+    if(reduced.matches){btn.disabled=true;btn.textContent='已减少动效';}
+    reduced.addEventListener('change',()=>{
+      btn.disabled=reduced.matches;
+      btn.textContent=reduced.matches?'已减少动效':active?'播放':'暂停';
+    },opts);
+  }
+  btn.addEventListener('click',toggle,opts);
+  return {play:()=>btn.click(),destroy(){cancelAnimationFrame(frame);events.abort();root.classList.remove('playing');}};
+};

@@ -4,7 +4,7 @@
    Advanced.popover(trigger, {html, width, className, onMount})
    Advanced.window({stage, title, w, h, x, y, html, ...})
    Advanced.console(el, {title, prompt, generator, onCommand})
-   Advanced.statusbar(el)
+   （状态栏已独立为 assets/statusbar.js：StatusBar.statusbar / StatusBar.orb，并挂到 Advanced.statusbar）
    依赖：icons.js（可选，图标已由 UI.mountIcons 渲染）
    ========================================================================== */
 'use strict';
@@ -227,7 +227,7 @@ var Advanced = (function () {
         var rows = series.map(function (s, si) {
           var color = s.color || (si === 0 ? g2.accent : g2.gold);
           return '<div class="ct-row"><i style="background:' + color + '"></i>' + esc(s.name || '') +
-            '<b>' + (opts.format ? opts.format(s.data[hover], s) : s.data[hover]) + '</b></div>';
+            '<b>' + esc(opts.format ? opts.format(s.data[hover], s) : s.data[hover]) + '</b></div>';
         }).join('');
         tip.innerHTML = '<span class="ct-k">' + esc(labels[hover]) + '</span>' + rows;
         tip.style.left = clamp(x, 70, w - 70) + 'px';
@@ -275,7 +275,10 @@ var Advanced = (function () {
       themeWatch(function () { draw(state.progress, state.hover); });
       if (opts.animate === false || reduceMotion) { state.progress = 1; done = true; draw(1, null); }
       else play();
-      return { el: canvas, replay: play, redraw: function () { draw(state.progress, state.hover); } };
+      return { el: canvas, replay: play, update: function (data) {
+        labels = data.labels; series = data.series;
+        onLeave(); state.progress = 1; done = true; draw(1, null);
+      }, redraw: function () { draw(state.progress, state.hover); } };
     }
 
     /* ---------------- 柱状 ---------------- */
@@ -353,7 +356,7 @@ var Advanced = (function () {
           var g = canvas.getBoundingClientRect();
           tip.innerHTML = '<span class="ct-k">' + esc(labels[idx] || '') + '</span><div class="ct-row"><i style="background:' +
             (opts.color || css('--color-accent')) + '"></i>' + esc(opts.name || '') + '<b>' +
-            (opts.format ? opts.format(data[idx]) : data[idx]) + '</b></div>';
+            esc(opts.format ? opts.format(data[idx]) : data[idx]) + '</b></div>';
           tip.style.left = clamp(pad.l + slot * idx + slot / 2, 66, g.width - 66) + 'px';
           tip.style.top = '6px';
           tip.classList.add('show');
@@ -517,6 +520,7 @@ var Advanced = (function () {
       if (!n.style.getPropertyValue('--i')) n.style.setProperty('--i', i);
     });
     el.style.visibility = 'hidden';
+    el.setAttribute('data-ui-portal','');
     document.body.appendChild(el);
     UI.mountIcons(el);
 
@@ -868,60 +872,6 @@ var Advanced = (function () {
   }
 
   /* ==================================================================
-     状态栏
-     ================================================================== */
-  function statusbar(el) {
-    if (!el || el._sb) return;
-    el._sb = true;
-    var clock = el.querySelector('[data-sb-clock]');
-    var island = el.querySelector('.sb-island');
-    var bars = $$('[data-sb-bar]', el);
-    var vals = $$('[data-sb-val]', el);
-    var sparkCanvas = el.querySelector('[data-sb-spark]');
-    var valsNow = [34, 62];
-    var sparkData = [];
-    for (var i = 0; i < 14; i++) sparkData.push(40 + Math.sin(i * 0.7) * 10 + Math.random() * 12);
-    var sp = sparkCanvas ? chart.spark(sparkCanvas, { data: sparkData, animate: true }) : null;
-    function pad(n) { return String(n).padStart(2, '0'); }
-    function tick() {
-      if (clock) {
-        var d = new Date();
-        clock.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-      }
-    }
-    tick();
-    var clockTimer = setInterval(tick, 1000);
-    var metricTimer = setInterval(function () {
-      valsNow = valsNow.map(function (v, idx) {
-        var base = idx === 0 ? 34 : 62;
-        return clamp(v + (Math.random() * 10 - 5), base - 12, base + 16);
-      });
-      bars.forEach(function (b, idx) {
-        var v = valsNow[idx] || 50;
-        b.style.width = Math.round(v) + '%';
-        if (vals[idx]) vals[idx].textContent = Math.round(v) + '%';
-      });
-      sparkData.shift();
-      sparkData.push(clamp(sparkData[sparkData.length - 1] + (Math.random() * 18 - 9), 15, 90));
-      if (sp) sp.setData(sparkData, true);
-    }, 2200);
-    function onClick() {
-      var open = island.classList.toggle('open');
-      island.setAttribute('aria-expanded', open ? 'true' : 'false');
-    }
-    if (island) {
-      island.addEventListener('click', onClick);
-      island.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); }
-      });
-    }
-    return {
-      island: island,
-      destroy: function () { clearInterval(clockTimer); clearInterval(metricTimer); }
-    };
-  }
-
-  /* ==================================================================
      小工具：滑块 / 控制中心磁贴 / 错落
      ================================================================== */
   function bindRange(input) {
@@ -956,7 +906,6 @@ var Advanced = (function () {
     root = root || document;
     $$('.range', root).forEach(bindRange);
     $$('.cc-tile', root).forEach(bindTile);
-    $$('[data-statusbar]', root).forEach(statusbar);
     stagger(root);
   }
 
@@ -966,7 +915,6 @@ var Advanced = (function () {
     closePopover: closePopover,
     window: windowOpen,
     console: consolePanel,
-    statusbar: statusbar,
     stagger: stagger,
     init: init
   };
