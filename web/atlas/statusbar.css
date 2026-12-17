@@ -377,7 +377,7 @@ button.sb-msg:hover { background: color-mix(in srgb, var(--color-text-primary) 5
   background: color-mix(in srgb, var(--color-text-primary) 6%, transparent); color: var(--color-text-secondary);
 }
 .sb-msg-ico .icon { width: 14px; height: 14px; }
-.sb-msg-ico.ok { background: var(--color-accent-soft); color: var(--color-accent); }
+.sb-msg-ico.ok { background: var(--color-accent-soft); color: var(--color-accent-text); }
 .sb-msg-ico.warn { background: color-mix(in srgb, var(--color-gold) 16%, transparent); color: var(--color-gold); }
 .sb-msg > div { min-width: 0; flex: 1 1 auto; }
 .sb-msg b { display: block; font-size: 12px; font-weight: 650; line-height: 1.4; }

@@ -74,7 +74,7 @@
 .po-row:hover { background: var(--color-surface-secondary); }
 .po-row .icon { width: 15px; height: 15px; color: var(--color-text-secondary); flex: 0 0 15px; }
 .po-row .po-sub { margin-left: auto; font-size: 11px; color: var(--color-text-tertiary); }
-.po-row .menu-check { width: 14px; height: 14px; opacity: 0; color: var(--color-accent); }
+.po-row .menu-check { width: 14px; height: 14px; opacity: 0; color: var(--menu-selected-icon); }
 .po-row[aria-checked="true"] .menu-check { opacity: 1; }
 .po-row.danger { color: var(--color-error); }
 .po-row.danger .icon { color: var(--color-error); }
@@ -151,7 +151,7 @@
   background: color-mix(in srgb, var(--color-text-primary) 7%, transparent); color: var(--color-text-secondary);
 }
 .nt-item .nt-ico .icon { width: 13px; height: 13px; }
-.nt-item.ok .nt-ico { background: var(--color-accent-soft); color: var(--color-accent); }
+.nt-item.ok .nt-ico { background: var(--color-accent-soft); color: var(--color-accent-text); }
 .nt-item.warn .nt-ico { background: color-mix(in srgb, var(--color-gold) 14%, transparent); color: var(--color-gold); }
 .nt-item .nt-body { min-width: 0; flex: 1 1 auto; }
 .nt-item .nt-body b { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.5; }
@@ -272,7 +272,7 @@
 @keyframes c-in { from { opacity: 0; transform: translateY(4px); } }
 .c-time { color: var(--color-text-tertiary); flex: 0 0 auto; opacity: .75; }
 .c-level { flex: 0 0 auto; font-weight: 650; }
-.c-ok { color: var(--color-accent); }
+.c-ok { color: var(--color-accent-text); }
 .c-warn { color: var(--color-gold); }
 .c-err { color: var(--color-error); }
 .c-info { color: var(--color-text-secondary); }
@@ -282,7 +282,7 @@
   display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex: 0 0 auto;
   border-top: 1px solid var(--color-border-light);
 }
-.console-input .c-prompt { color: var(--color-accent); font-weight: 650; flex: 0 0 auto; }
+.console-input .c-prompt { color: var(--color-accent-text); font-weight: 650; flex: 0 0 auto; }
 .console-input input {
   flex: 1 1 auto; min-width: 0; height: 22px; border: 0; background: transparent;
   padding: 0; font-family: var(--font-mono); font-size: 11.5px; box-shadow: none;
@@ -341,7 +341,7 @@
 .chart-head .ch-k { font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--color-text-tertiary); }
 .chart-head .ch-v { font-size: clamp(22px, 2.2vw, 28px); font-weight: 300; letter-spacing: -.02em; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; }
 .chart-head .ch-s { font-size: 11.5px; color: var(--color-text-secondary); margin-top: 3px; }
-.chart-head .ch-s b { color: var(--color-accent); font-weight: 650; }
+.chart-head .ch-s b { color: var(--color-accent-text); font-weight: 650; }
 .chart-card { display: flex; flex-direction: column; }
 .chart-card .chart-wrap { flex: 1 1 auto; }
 

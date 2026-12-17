@@ -28,9 +28,9 @@ button { font-family: inherit; }
 .login-gate::before {
   content: ""; position: absolute; inset: -18%; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(38% 40% at 22% 28%, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 68%),
-    radial-gradient(34% 38% at 80% 74%, color-mix(in srgb, var(--color-gold) 14%, transparent), transparent 70%),
-    radial-gradient(30% 34% at 56% 18%, color-mix(in srgb, var(--color-text-primary) 7%, transparent), transparent 72%);
+    radial-gradient(38% 40% at 22% 28%, color-mix(in srgb, var(--color-accent) 17%, transparent), transparent 68%),
+    radial-gradient(34% 38% at 80% 74%, color-mix(in srgb, var(--color-accent-text) 9%, transparent), transparent 70%),
+    radial-gradient(30% 34% at 56% 18%, color-mix(in srgb, var(--color-text-primary) 6%, transparent), transparent 72%);
   filter: blur(6px);
   animation: login-aurora 16s ease-in-out infinite alternate;
   will-change: transform;
@@ -54,6 +54,12 @@ button { font-family: inherit; }
   -webkit-mask-image: linear-gradient(145deg, #000 0%, transparent 46%);
 }
 .login-side { padding: 36px 36px 32px; gap: 16px; }
+.login-gate .login-side {
+  background:
+    radial-gradient(90% 80% at 0% 0%, color-mix(in srgb, var(--color-accent) 15%, transparent), transparent 62%),
+    radial-gradient(70% 70% at 100% 100%, color-mix(in srgb, var(--color-surface-strong) 65%, transparent), transparent 62%),
+    var(--color-surface-secondary);
+}
 .login-side .ls-brand { align-self: flex-start; }
 .login-side .ls-brand-tag {
   font-size: 9.5px; font-weight: 650; letter-spacing: .1em; color: var(--color-text-tertiary);
@@ -62,7 +68,7 @@ button { font-family: inherit; }
 .login-side .ls-kicker {
   margin-top: auto; padding-top: 26px;
   font-size: 10px; font-weight: 650; letter-spacing: .16em; text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 .login-side h1 { margin: 0; font-size: clamp(30px, 3.6vw, 46px); font-weight: 275; letter-spacing: -.03em; line-height: 1.14; }
 .login-side p { font-size: 13px; line-height: 1.9; max-width: 30em; }
@@ -108,7 +114,7 @@ button { font-family: inherit; }
 .shake { animation: shake .38s ease both; }
 
 /* ---------------------------------------------------------------- 应用壳 */
-.v3-side { background: color-mix(in srgb, var(--color-surface-strong) 44%, transparent); }
+.v3-side { background: var(--color-surface-secondary); }
 button.v3-brand {
   width: 100%; border: 0; background: transparent; color: var(--color-text-primary);
   font-family: inherit; text-align: left; cursor: pointer; border-radius: 10px;
@@ -137,21 +143,20 @@ button.v3-brand b { white-space: nowrap; overflow: hidden; text-overflow: ellips
 .v3-nav { position: relative; }
 .v3-nav .nav-fluid {
   position: absolute; left: 0; right: 0; top: 0; height: 0; border-radius: 10px;
-  background: var(--color-surface-strong);
-  box-shadow: var(--shadow);
+  background: var(--menu-selected-bg);
   transition: transform .42s var(--ease-fluid), height .42s var(--ease-fluid), opacity .2s ease;
   pointer-events: none; z-index: 0; opacity: 0;
 }
-[data-theme="dark"] .v3-nav .nav-fluid { background: #3a3b41; }
 .v3-nav .nav-fluid.ready { opacity: 1; }
 .v3-nav.has-fluid a { position: relative; z-index: 1; }
-.v3-nav.has-fluid a.active { background: transparent; box-shadow: none; }
+.v3-nav.has-fluid a.active { background: transparent; box-shadow: none; color: var(--menu-selected-text); }
+.v3-nav.has-fluid a.active .icon { color: var(--menu-selected-icon); }
 .v3-nav a .nav-count {
   margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 999px;
   font-size: 10px; font-family: var(--font-mono); font-weight: 600; text-align: center;
   color: var(--color-text-secondary); background: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
 }
-.v3-nav a.active .nav-count { color: var(--color-accent); background: var(--color-accent-soft); }
+.v3-nav a.active .nav-count { color: var(--color-accent-text); background: var(--color-accent-soft); }
 .v3-nav a .icon { transition: color .18s ease, transform .28s var(--ease-spring); }
 .v3-nav a:hover .icon { transform: translateY(-1px); }
 
@@ -259,7 +264,7 @@ body.scrolled .v3-top { background: color-mix(in srgb, var(--color-bg) 80%, tran
   background: var(--color-surface-secondary); color: var(--color-text-secondary);
   transition: background .2s ease, color .2s ease;
 }
-.node-select:hover .node-ico { background: var(--color-accent-soft); color: var(--color-accent); }
+.node-select:hover .node-ico { background: var(--color-accent-soft); color: var(--color-accent-text); }
 .node-select .node-ico .icon { width: 16px; height: 16px; }
 .node-select > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .node-select b { font-size: .875rem; font-weight: 600; display: block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -276,7 +281,7 @@ body.scrolled .v3-top { background: color-mix(in srgb, var(--color-bg) 80%, tran
 }
 .node-toggle::after {
   content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
-  border-radius: 50%; background: var(--color-surface-strong); box-shadow: var(--shadow);
+  border-radius: 50%; background: var(--switch-thumb, var(--color-surface-strong)); box-shadow: var(--shadow);
   transition: transform .3s var(--ease-spring), background .24s ease;
 }
 .node-toggle[aria-checked="true"] { background: var(--color-accent); }
@@ -297,7 +302,7 @@ body.scrolled .v3-top { background: color-mix(in srgb, var(--color-bg) 80%, tran
   background: var(--color-surface-secondary); color: var(--color-text-tertiary); font-size: 12px; line-height: 1;
   transition: transform .25s var(--ease-spring), background .2s ease, color .2s ease;
 }
-.node-workspace .relay-note[open] summary::before { transform: rotate(45deg); background: var(--color-accent-soft); color: var(--color-accent); }
+.node-workspace .relay-note[open] summary::before { transform: rotate(45deg); background: var(--color-accent-soft); color: var(--color-accent-text); }
 .node-workspace .relay-note p { margin: 10px 0 0; font-size: var(--text-caption); color: var(--color-text-tertiary); line-height: 1.9; }
 .node-sk { padding: 8px 0; }
 
@@ -465,7 +470,7 @@ pre.logs {
   opacity: 0; pointer-events: none;
   transition: transform .42s var(--ease-fluid), width .42s var(--ease-fluid), opacity .2s ease;
 }
-[data-theme="dark"] .tabs-fluid { background: #3a3b41; }
+[data-theme="dark"] .tabs-fluid { background: var(--nav-active-bg); }
 .tabs-fluid.ready { opacity: 1; }
 
 /* 表单 / 分栏底部右下角操作区 */
@@ -532,8 +537,7 @@ button.btn.icon-btn { padding: 0; }
   .v3-app[data-layout="side"] .v3-side { z-index: 40; }
   .v3-app[data-layout="side"] .side-meta { display: none; }
   .v3-app[data-layout="side"] .v3-nav .nav-fluid { display: none; }
-  .v3-app[data-layout="side"] .v3-nav.has-fluid a.active { background: var(--color-surface-strong); box-shadow: var(--shadow); }
-  [data-theme="dark"] .v3-app[data-layout="side"] .v3-nav.has-fluid a.active { background: #3a3b41; }
+  .v3-app[data-layout="side"] .v3-nav.has-fluid a.active { background: var(--menu-selected-bg); box-shadow: none; color: var(--menu-selected-text); }
   .v3-app[data-layout="side"] .v3-nav a .nav-count { display: none; }
   .gost-statusbar.sb-fixed { --sb-anchor-left: 12px; --sb-anchor-bottom: 10px; }
   .statusbar.gost-statusbar.sb-fixed[data-mode="bar"] { right: 12px; }

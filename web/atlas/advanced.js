@@ -92,7 +92,7 @@ var Advanced = (function () {
     }
     function themeWatch(fn) {
       if (!window.MutationObserver) return;
-      new MutationObserver(fn).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      new MutationObserver(fn).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
     }
 
     /* ---------------- 折线 ---------------- */

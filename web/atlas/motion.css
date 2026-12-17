@@ -154,7 +154,7 @@
 .price-card .price-note { font-size: var(--text-caption); color: var(--color-text-tertiary); }
 .price-card ul { list-style: none; margin: 16px 0 18px; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: var(--text-caption); color: var(--color-text-secondary); }
 .price-card li { display: flex; align-items: center; gap: 8px; }
-.price-card li .icon { width: 14px; height: 14px; color: var(--color-accent); flex: 0 0 14px; }
+.price-card li .icon { width: 14px; height: 14px; color: var(--color-accent-text); flex: 0 0 14px; }
 .price-card .plan-btn { width: 100%; margin-top: auto; transition: background .3s ease, color .3s ease, box-shadow .3s ease, transform .3s var(--ease-spring); }
 .price-card.selected { flex-grow: 1.22; border-color: color-mix(in srgb, var(--color-accent) 45%, var(--nd-card-line)); box-shadow: var(--nd-shadow-card), 0 0 0 1px var(--color-accent-soft), inset 0 1px 0 var(--nd-inner); }
 .price-card.selected .plan-btn {
@@ -273,7 +273,7 @@
 [data-theme="dark"] .dock-item { background: color-mix(in srgb, var(--color-surface-strong) 60%, transparent); box-shadow: none; }
 /* 琴键：整条 dock 悬停时按钮依次抬起 */
 .dock:hover .dock-item { transform: translateY(-9px); }
-.dock:hover .dock-item:hover { transform: translateY(-16px) scale(1.3); background: var(--color-accent-soft); color: var(--color-accent); }
+.dock:hover .dock-item:hover { transform: translateY(-16px) scale(1.3); background: var(--color-accent-soft); color: var(--color-accent-text); }
 .dock-item .icon { width: 19px; height: 19px; }
 .dock-item::after {
   content: attr(data-label);
@@ -341,15 +341,62 @@
 .fx-points {display:flex;align-items:center;gap:5px;min-height:44px}
 .fx-points i {display:block;background:currentColor;border-radius:var(--radius-pill);animation:at-wave var(--motion-loop) ease-in-out infinite;animation-delay:calc(var(--n)*-115ms)}
 .at-fx[data-effect=wave] i {width:4px;height:36px}
-.at-fx[data-alt] .fx-points {color:var(--action-primary)}
+.at-fx[data-alt] .fx-points {color:var(--color-accent-text)}
 @keyframes at-wave {0%,50%,100%{transform:scaleY(.2)}25%,75%{transform:scaleY(1)}}
 .at-fx[data-effect=typing] i {width:8px;height:8px;animation-name:at-typing;animation-duration:var(--dur-shimmer)}
 @keyframes at-typing {0%,65%,100%{transform:translateY(0);opacity:.35}32%{transform:translateY(-7px);opacity:1}}
-.at-fx[data-effect=pulse] .fx-points {position:relative;justify-content:center;width:48px;height:48px;background:var(--action-quiet);color:var(--action-primary);border-radius:var(--radius-pill)}
+.at-fx[data-effect=pulse] .fx-points {position:relative;justify-content:center;width:48px;height:48px;background:var(--action-quiet);color:var(--color-accent-text);border-radius:var(--radius-pill)}
 .at-fx[data-effect=pulse] i {position:absolute;inset:0;background:none;border:1px solid currentColor;animation:at-pulse var(--motion-loop) ease-out infinite;animation-delay:calc(var(--n)*-800ms)}
 @keyframes at-pulse {to{transform:scale(1.85);opacity:0}}
 .at-fx.is-on :is(.fx-points i,.fx-tape>div),.fx-tape:hover>div {animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){
  .at-fx *,.at-fx *::after {animation:none!important;transition:none!important}
  .at-fx:is([data-effect=tilt],[data-effect=magnet]) [data-face] {transform:none!important}
+}
+
+/* 4.3 · 背景只绘制在内容后方，允许局部暂停 */
+.at-fluid,.at-drift,.at-contours {position:relative;isolation:isolate;overflow:hidden}
+.at-fluid::before,.at-fluid::after,.at-drift::before,.at-contours::before {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+}
+.at-fluid::before,.at-fluid::after {
+  width:90%;height:200%;right:-20%;top:-38%;
+  border-radius:42% 58% 67% 33% / 55% 32% 68% 45%;
+  background:linear-gradient(145deg,var(--track),transparent 70%);
+  border:1px solid var(--line-subtle);
+  animation:at-tide var(--duration-ambient) ease-in-out infinite alternate;
+}
+.at-fluid::after {
+  right:-32%;top:-24%;animation-direction:alternate-reverse;
+  animation-duration:calc(var(--duration-ambient) * .7);
+  background:linear-gradient(35deg,var(--track),var(--surface-control));
+}
+@keyframes at-tide {
+  to {transform:translate(-12%,8%) rotate(-24deg);border-radius:65% 35% 34% 66% / 36% 64% 36% 64%}
+}
+.at-drift::before {
+  inset:0;background:radial-gradient(circle,var(--color-text-secondary) 1px,transparent 1.5px) 0 0 / var(--space-xl) var(--space-xl);
+  mask-image:linear-gradient(105deg,transparent 18%,var(--media-dark));opacity:.45;
+  animation:at-drift var(--duration-ambient) linear infinite;
+}
+@keyframes at-drift {to {background-position:var(--space-4xl) var(--space-xl)}}
+.at-contours::before {
+  inset:-40%;opacity:.65;
+  background:repeating-radial-gradient(ellipse at 75% 50%,transparent 0 10px,var(--track) 11px 12px);
+  mask-image:linear-gradient(90deg,transparent 25%,var(--media-dark) 70%);
+  animation:at-swell var(--duration-ambient) ease-in-out infinite alternate;
+}
+@keyframes at-swell {to {transform:translateX(-10%) scale(1.18) rotate(12deg)}}
+.at-scan {display:block;background:var(--track);height:var(--space-sm);overflow:hidden;border-radius:var(--radius-pill)}
+.at-scan::before {content:"";display:block;height:100%;width:40%;border-radius:inherit;background:var(--action-primary);animation:at-scan var(--dur-shimmer) ease-in-out infinite}
+@keyframes at-scan {from {transform:translateX(-100%)} to {transform:translateX(250%)}}
+.at-loader {display:inline-flex;align-items:center;gap:var(--space-xs);height:1.5em}
+.at-loader i {display:block;width:var(--space-sm);height:var(--space-sm);border-radius:var(--radius-pill);background:currentColor;animation:at-hop var(--dur-shimmer) ease-in-out infinite}
+.at-loader i:nth-child(2) {animation-delay:var(--dur-base)}
+.at-loader i:nth-child(3) {animation-delay:calc(2 * var(--dur-base))}
+@keyframes at-hop {0%,60%,100% {opacity:.38} 30% {opacity:1;transform:translateY(-50%)}}
+:is(.at-fluid,.at-drift,.at-contours,.glow-card)[data-paused]::before,.at-fluid[data-paused]::after,[data-paused] .at-loader i,[data-paused] .at-scan::before {animation-play-state:paused}
+@media (prefers-reduced-motion:reduce) {
+  .at-fluid::before,.at-fluid::after,.at-drift::before,.at-contours::before,.at-scan::before,.at-loader i {animation:none}
+  .at-scan::before {width:100%;background:repeating-linear-gradient(120deg,var(--action-primary) 0 var(--space-xs),transparent var(--space-xs) var(--space-sm))}
 }

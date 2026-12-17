@@ -99,6 +99,7 @@ const ICONS = {
   stop: '<rect x="6" y="6" width="12" height="12"/>',
   thumbsUp: '<path d="M7 21H4V10h3M7 10l4-7 1.2.6a2 2 0 0 1 1 2.4L12.5 9H18a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 16.8 20H7z"/>',
   thumbsDown: '<path d="M17 3h3v11h-3M17 14l-4 7-1.2-.6a2 2 0 0 1-1-2.4l.7-2.6H6a2 2 0 0 1-2-2.4l1.2-7A2 2 0 0 1 7.2 4H17z"/>',
+  wrap: '<path d="M3 5h18M3 11h14a3.5 3.5 0 0 1 0 7h-6m3-3-3 3 3 3M3 18h3"/>',
   code: '<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>',
   layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17l9 5 9-5"/>',
   maximize: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>',

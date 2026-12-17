@@ -922,6 +922,91 @@ var UI = (function () {
     else fallback();
   }
 
+  const palettes = { pine: '松影', sprout: '初芽', ink: '墨石', sky: '晴空' };
+  // 4.4 旧标识只在读取时接受，切换、复制和导出都使用新标识。
+  const legacyPalettes = { atlas: 'pine', wechat: 'sprout', uber: 'ink', arco: 'sky' };
+  function paletteKey(value) {
+    if (Object.hasOwn(palettes, value)) return value;
+    return Object.hasOwn(legacyPalettes, value) ? legacyPalettes[value] : undefined;
+  }
+  function palette(name) {
+    const html = document.documentElement;
+    name = paletteKey(name);
+    if (name) {
+      html.dataset.palette = name;
+      try { localStorage.setItem('atlas_palette', name); } catch {}
+    }
+    const current = paletteKey(html.dataset.palette) || 'pine';
+    $$('.at-palette-trigger').forEach(btn=>{
+      btn.querySelector('b').textContent = palettes[current];
+      btn.setAttribute('aria-label','切换配色，当前为' + palettes[current]);
+    });
+    $$('.at-palette-options [data-swatch]').forEach(btn=>{
+      const on = btn.dataset.swatch === current;
+      btn.setAttribute(btn.getAttribute('role') === 'menuitemradio' ? 'aria-checked' : 'aria-pressed', String(on));
+    });
+    return current;
+  }
+
+  function palettePicker(root, {variant='menu'}={}) {
+    const tiles = variant === 'tiles';
+    const picker = document.createElement('div');
+    picker.className = tiles ? 'at-palette-tiles' : 'dropdown at-palette';
+    const options = document.createElement('div');
+    options.className = 'at-palette-options' + (tiles ? '' : ' dropdown-menu');
+    options.setAttribute('role',tiles ? 'group' : 'menu');
+    options.setAttribute('aria-label','配色方案');
+    options.innerHTML = Object.entries(palettes).map(([key,name])=>
+      '<button type="button" data-swatch="'+key+'"'+(tiles?'':' role="menuitemradio" tabindex="-1"')+'>'+
+      '<span class="at-swatch" aria-hidden="true"></span><span>'+name+'</span>'+
+      '<span class="menu-check">'+icon('check')+'</span></button>').join('');
+    let trigger;
+    if (!tiles) {
+      options.id = nextId('ui-palette-menu');
+      trigger = el('<button type="button" class="btn secondary sm dropdown-toggle at-palette-trigger" '+
+        'title="切换配色" aria-haspopup="menu" aria-controls="'+options.id+'" aria-expanded="false">'+
+        '<span class="at-swatch" aria-hidden="true"></span><b></b>'+icon('chevron')+'</button>');
+      picker.append(trigger);
+    }
+    picker.append(options);
+    root.replaceChildren(picker);
+    palette();
+    if (trigger) {
+      bindDropdowns(root);
+      trigger.addEventListener('click',()=>{
+        if (options.classList.contains('open')) options.querySelector('[aria-checked="true"]').focus({preventScroll:true});
+      });
+      trigger.onkeydown=e=>{
+        if (e.key==='ArrowDown'||e.key==='ArrowUp') { e.preventDefault(); trigger.click(); }
+      };
+      options.onkeydown=e=>{
+        const buttons = Array.from(options.children);
+        const index = buttons.indexOf(e.target);
+        if (e.key==='Escape'||e.key==='Tab') {
+          e.stopPropagation();
+          closeAllMenus();
+          trigger.focus({preventScroll:true});
+          return;
+        }
+        const step = {ArrowDown:1, ArrowUp:-1, Home:-index, End:buttons.length-1-index}[e.key];
+        if (step!=null) {
+          e.preventDefault();
+          buttons[(index+step+buttons.length)%buttons.length].focus();
+        }
+      };
+    }
+    options.onclick=e=>{
+      const btn = e.target.closest('[data-swatch]');
+      if (!btn) return;
+      palette(btn.dataset.swatch);
+      if (trigger) trigger.focus({preventScroll:true});
+    };
+    return {destroy(){
+      if (trigger && options.classList.contains('open')) closeAllMenus();
+      picker.remove();
+    }};
+  }
+
   function theme(mode) {
     if (mode) {
       document.documentElement.setAttribute('data-theme', mode);
@@ -935,10 +1020,26 @@ var UI = (function () {
     return cur;
   }
   function initTheme() {
-    var q = new URLSearchParams(location.search).get('theme');
-    var t = (q === 'light' || q === 'dark') ? q : (function () { try { return localStorage.getItem('atlas_theme') || 'light'; } catch { return 'light'; } })();
-    document.documentElement.setAttribute('data-theme', t);
-    theme(t);
+    const query = new URLSearchParams(location.search);
+    const html = document.documentElement;
+    function preferred(key, valid, fallback) {
+      const requested = query.get(key);
+      if (valid(requested)) return requested;
+      if (valid(html.dataset[key])) return html.dataset[key];
+      try {
+        const saved = localStorage.getItem('atlas_'+key);
+        if (valid(saved)) return saved;
+      } catch {}
+      return fallback;
+    }
+    html.dataset.theme = preferred('theme',v=>v==='light'||v==='dark','light');
+    html.dataset.palette = paletteKey(preferred('palette',paletteKey,'pine'));
+    try {
+      const saved = localStorage.getItem('atlas_palette');
+      if (Object.hasOwn(legacyPalettes, saved)) localStorage.setItem('atlas_palette', legacyPalettes[saved]);
+    } catch {}
+    theme();
+    palette();
     $$('[data-theme-toggle]').forEach(function (b) {
       b.addEventListener('click', function () { theme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); });
     });
@@ -967,6 +1068,6 @@ var UI = (function () {
     select: select, listbox: listbox, tooltip: bindTooltips,
     password: password, otp: otp, tags: tags, upload: upload,
     tree: tree, pager: pager, tabs: tabs, tableSelect: tableSelect,
-    copy: copy, theme: theme, fmtSize: fmtSize
+    copy: copy, theme: theme, palette: palette, palettePicker: palettePicker, fmtSize: fmtSize
   };
 })();

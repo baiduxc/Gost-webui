@@ -24,6 +24,12 @@
   --doc-bar: 72px;
   --doc-rail: clamp(214px, 17vw, 286px);
   --doc-inset: clamp(24px, 3.2vw, 72px);
+  --field-bg: var(--color-surface-strong);
+  --field-border: color-mix(in srgb, var(--color-text-primary) 21%, transparent);
+  --switch-thumb: #ffffff;
+  --color-accent-text: var(--color-accent);
+  --color-error-inverse: #ffffff;
+  --color-warn-inverse: #121212;
   --media-dark: #101713;
   --media-ink: #fafafa;
   /* ---------- 表面与文字 ---------- */
@@ -191,6 +197,8 @@
 
 /* ========================= 深色：只换令牌 ========================= */
 [data-theme="dark"] {
+  --field-bg: var(--color-surface-secondary);
+  --color-error-inverse: #161616;
   --color-bg: #1b1c1e;
   --color-surface: #232427;
   --color-surface-strong: #2a2b2f;
@@ -245,4 +253,153 @@
   --bubble-width: 76%;
   --motion-loop: 2.4s;
   --motion-impact: 680ms;
+}
+
+/* 4.4 · 配色控制色阶，data-theme 控制明暗。默认使用松影。保留旧属性选择器，兼容只加载 CSS 的页面。 */
+:root {
+  --menu-selected-bg: var(--action-quiet);
+  --menu-selected-text: var(--color-accent-text);
+  --menu-selected-icon: var(--color-accent-text);
+  --swatch-pine: #16794f;
+  --swatch-sprout: #07c160;
+  --swatch-ink: #000000;
+  --swatch-sky: #165dff;
+}
+:root:is([data-palette="sprout"],[data-palette="ink"],[data-palette="sky"],[data-palette="wechat"],[data-palette="uber"],[data-palette="arco"]) {
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --nd-card-bg: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  --nd-card-line: var(--color-border-light);
+  --color-overlay: color-mix(in srgb, var(--media-dark) 48%, transparent);
+  --nav-active-bg: var(--color-surface-strong);
+  --media-dark: #111111;
+  --switch-thumb: var(--color-accent-inverse);
+}
+:root:is([data-palette="sprout"],[data-palette="wechat"]) {
+  --color-bg: #ededed;
+  --color-surface: #ffffff;
+  --color-surface-strong: #ffffff;
+  --color-surface-secondary: #f7f7f7;
+  --color-text-primary: #191919;
+  --color-text-secondary: #525252;
+  --color-text-tertiary: #727272;
+  --color-border: rgba(0,0,0,.12);
+  --color-border-light: rgba(0,0,0,.07);
+  --menu-selected-bg: #e4e4e4;
+  --menu-selected-text: var(--color-text-primary);
+  --menu-selected-icon: var(--color-accent);
+  --color-accent: var(--swatch-sprout);
+  --color-accent-text: #087443;
+  --color-accent-inverse: #ffffff;
+  --color-gold: #946215;
+  --color-warn: #d98500;
+  --color-error: #d32f35;
+}
+:root:is([data-palette="sprout"],[data-palette="wechat"])[data-theme="dark"] {
+  --color-bg: #111111;
+  --color-surface: #1e1e1e;
+  --color-surface-strong: #303030;
+  --color-surface-secondary: #171717;
+  --color-text-primary: #ededed;
+  --color-text-secondary: #bebebe;
+  --color-text-tertiary: #a3a3a3;
+  --color-border: rgba(255,255,255,.16);
+  --color-border-light: rgba(255,255,255,.09);
+  --menu-selected-bg: var(--color-surface-strong);
+  --color-accent: var(--swatch-sprout);
+  --color-accent-text: #43d880;
+  --color-gold: #ffc35d;
+  --color-warn: #ffab40;
+  --color-error: #ff796f;
+}
+:root:is([data-palette="ink"],[data-palette="uber"]) {
+  --color-bg: #f3f3f3;
+  --color-surface: #ffffff;
+  --color-surface-strong: #ffffff;
+  --color-surface-secondary: #e8e8e8;
+  --color-text-primary: #000000;
+  --color-text-secondary: #434343;
+  --color-text-tertiary: #616161;
+  --color-border: #d6d6d6;
+  --color-border-light: #e8e8e8;
+  --color-accent: var(--swatch-ink);
+  --color-accent-inverse: #ffffff;
+  --color-gold: #855b11;
+  --color-warn: #a86900;
+  --color-error: #bb1f26;
+  --field-bg: #f3f3f3;
+  --field-border: #c0c0c0;
+}
+:root:is([data-palette="ink"],[data-palette="uber"])[data-theme="dark"] {
+  --color-bg: #101010;
+  --color-surface: #1f1f1f;
+  --color-surface-strong: #343434;
+  --color-surface-secondary: #161616;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #cccccc;
+  --color-text-tertiary: #afafaf;
+  --color-border: #484848;
+  --color-border-light: #383838;
+  --color-accent: #ffffff;
+  --color-accent-inverse: #000000;
+  --color-gold: #ffc969;
+  --color-warn: #ffb640;
+  --color-error: #ff8686;
+  --field-bg: #161616;
+  --field-border: #626262;
+}
+:root:is([data-palette="sky"],[data-palette="arco"]) {
+  --color-bg: #f2f3f5;
+  --color-surface: #ffffff;
+  --color-surface-strong: #ffffff;
+  --color-surface-secondary: #e5e6eb;
+  --color-text-primary: #1d2129;
+  --color-text-secondary: #4e5969;
+  --color-text-tertiary: #626d80;
+  --color-border: #c9cdd4;
+  --color-border-light: #e5e6eb;
+  --color-accent: var(--swatch-sky);
+  --color-accent-text: #134fda;
+  --color-accent-inverse: #ffffff;
+  --color-gold: #985400;
+  --color-warn: #ff7d00;
+  --color-error: #cb2634;
+  --field-bg: #f2f3f5;
+  --field-border: #c9cdd4;
+  --media-dark: #101623;
+}
+:root:is([data-palette="sky"],[data-palette="arco"])[data-theme="dark"] {
+  --color-bg: #14161a;
+  --color-surface: #23252b;
+  --color-surface-strong: #343741;
+  --color-surface-secondary: #191c22;
+  --color-text-primary: #f6f7fb;
+  --color-text-secondary: #c1c6d2;
+  --color-text-tertiary: #a5acbd;
+  --color-border: #474c57;
+  --color-border-light: #383c45;
+  --color-accent: #70a3ff;
+  --color-accent-text: #94bfff;
+  --color-accent-inverse: #0d1932;
+  --color-gold: #ffb86a;
+  --color-warn: #ff9a42;
+  --color-error: #ff8188;
+  --field-bg: #191c22;
+  --field-border: #555c6b;
+}
+:root:is([data-palette="sprout"],[data-palette="ink"],[data-palette="sky"],[data-palette="wechat"],[data-palette="uber"],[data-palette="arco"])[data-theme="dark"] {
+  --color-overlay: rgba(0,0,0,.62);
+}
+
+/* 文档代码框 · 四套配色共用语法色，按明暗模式调整对比度。 */
+:root {
+  --syntax-keyword: #7440ad;
+  --syntax-call: #205daa;
+  --syntax-string: #08744f;
+  --syntax-number: #a34812;
+}
+:root[data-theme="dark"] {
+  --syntax-keyword: #d6aeff;
+  --syntax-call: #90c7ff;
+  --syntax-string: #87deb7;
+  --syntax-number: #ffbc84;
 }
