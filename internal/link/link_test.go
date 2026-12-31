@@ -278,3 +278,21 @@ func TestParseSSSynthesizedGost(t *testing.T) {
 		t.Fatalf("备注丢失: %s", out)
 	}
 }
+
+// 客户端导出的链接在 host:port 后带路径（如 …:443/?sni=…）时也应能正确解析。
+func TestParseHysteria2WithTrailingSlash(t *testing.T) {
+	raw := "hysteria2://mypass@us.example.com:443/?sni=us.example.com&insecure=1&obfs=salamander&obfs-password=abc#HY2"
+	info, err := Parse(raw)
+	if err != nil {
+		t.Fatalf("带 / 的链接应可解析: %v", err)
+	}
+	if info.Host != "us.example.com" || info.Port != 443 {
+		t.Fatalf("host/port = %q:%d, want us.example.com:443", info.Host, info.Port)
+	}
+	if !info.UDP {
+		t.Fatal("hysteria2 应该需要 UDP 转发")
+	}
+	if out, err := info.Rewrite("5.5.5.5", 60003, "hy2-relay", "", ""); err != nil || !strings.Contains(out, "5.5.5.5:60003") {
+		t.Fatalf("改写错误: %v %s", err, out)
+	}
+}

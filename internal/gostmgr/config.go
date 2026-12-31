@@ -215,13 +215,25 @@ func BuildConfig(nodes []*model.Node, opts BuildOptions) *Config {
 }
 
 func relayService(name string, port int, network, target string) *Service {
-	return &Service{
+	svc := &Service{
 		Name:      name,
 		Addr:      fmt.Sprintf(":%d", port),
 		Handler:   &Handler{Type: network},
 		Listener:  &Listener{Type: network},
 		Forwarder: &Forwarder{Nodes: []*ForwardNode{{Name: "target", Addr: target}}},
 	}
+	if network == "udp" {
+		// gost 的 UDP 转发默认 keepalive=false：给客户端回完一个响应就关闭这条转发通道。
+		// QUIC 类协议（Hysteria2/TUIC）同一会话会持续发包，通道一关后续报文就被丢弃，
+		// 表现就是“直连可用、经中转跑不起来”。因此 UDP 中转必须开 keepalive 并给足 ttl；
+		// 同时放大读缓冲（默认 4096 会截断较大的 UDP 报文）。
+		svc.Listener.Metadata = map[string]any{
+			"keepalive":      true,
+			"ttl":            "60s",
+			"readBufferSize": 65535,
+		}
+	}
+	return svc
 }
 
 func nodeAuth(n *model.Node, protocol string) *Auth {

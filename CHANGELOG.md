@@ -1,5 +1,12 @@
 # 更新记录
 
+## 1.8.7
+
+- 修复：落地机分享链接在 `host:port` 后带 `/`（如 `hysteria2://…@host:443/?sni=…`，客户端导出常见）时解析失败（`strconv.Atoi: parsing "443/"`）
+- 修复：UDP 中转（Hysteria2 / TUIC 等 QUIC 协议）经中转跑不起来——gost 的 UDP 转发默认 `keepalive=false`，回完一个包就关闭转发通道；现对 UDP 中转开启 `keepalive`（`ttl: 60s`）并把读缓冲放大到 64KB
+- 修复：「测试落地机连通性」对 UDP 协议误报不可达——现按协议走 UDP 探测
+- 测试：新增带 `/` 的链接解析、UDP 中转 keepalive 配置的单元测试
+
 ## 1.8.6
 
 - 新增：REALITY 节点「出站网络模式」可选「优先 IPv6」——通过 sing-box DNS `prefer_ipv6` 与 direct 出站 `domain_resolver` 优先使用 AAAA 结果，IPv6 不可用或目标不支持时保留 IPv4 回退；默认自动双栈，入站设置不受影响

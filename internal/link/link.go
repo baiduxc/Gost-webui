@@ -209,6 +209,11 @@ func (i *Info) parseURI(rest string) error {
 		i.userinfo = rest[:at]
 		authority = rest[at+1:]
 	}
+	// 客户端导出的链接可能带路径（如 hysteria2://…@host:443/?sni=…），
+	// 先截掉 authority 中第一个 "/" 及其后的部分，否则端口会被解析成 "443/"。
+	if k := strings.IndexByte(authority, '/'); k >= 0 {
+		authority = authority[:k]
+	}
 	host, port, err := splitHostPort(authority)
 	if err != nil {
 		return err

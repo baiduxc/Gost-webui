@@ -1621,8 +1621,8 @@ async function openNodeForm(node) {
     if (!info) { el.textContent = '请先粘贴可解析的链接'; return; }
     el.textContent = '测试中…';
     try {
-      const r = await api('api/test-connect', { method: 'POST', body: { host: info.host, port: info.port } });
-      el.textContent = r.ok ? `落地机可达，延迟 ${r.latencyMs} ms` : `不可达：${r.error}`;
+      const r = await api('api/test-connect', { method: 'POST', body: { host: info.host, port: info.port, udp: !!info.udp } });
+      el.textContent = r.ok ? (info.udp ? 'UDP 端口可达' : `落地机可达，延迟 ${r.latencyMs} ms`) : `不可达：${r.error}`;
       el.className = r.ok ? 'hint' : 'hint error-text';
     } catch (e) { el.textContent = e.message; el.className = 'hint error-text'; }
   };

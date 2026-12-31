@@ -581,11 +581,13 @@ func (s *Server) handleQRCode(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(png)
 }
 
-// handleTestConnect 测试落地机是否可达（TCP 连接测试）。
+// handleTestConnect 测试落地机是否可达。
+// UDP 协议（Hysteria2/TUIC 等）走 UDP 探测；其余仍做 TCP 连接测试。
 func (s *Server) handleTestConnect(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Host string `json:"host"`
 		Port int    `json:"port"`
+		UDP  bool   `json:"udp"`
 	}
 	if err := decodeJSON(r, &req); err != nil {
 		writeErr(w, http.StatusBadRequest, "请求格式错误")
@@ -597,6 +599,19 @@ func (s *Server) handleTestConnect(w http.ResponseWriter, r *http.Request) {
 	}
 	addr := net.JoinHostPort(req.Host, strconv.Itoa(req.Port))
 	start := time.Now()
+	if req.UDP {
+		if err := probeUDP(addr, 3*time.Second); err != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{
+			"ok":        true,
+			"latencyMs": time.Since(start).Milliseconds(),
+			"addr":      addr,
+			"udp":       true,
+		})
+		return
+	}
 	conn, err := net.DialTimeout("tcp", addr, 6*time.Second)
 	if err != nil {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": err.Error()})
@@ -608,6 +623,28 @@ func (s *Server) handleTestConnect(w http.ResponseWriter, r *http.Request) {
 		"latencyMs": time.Since(start).Milliseconds(),
 		"addr":      addr,
 	})
+}
+
+// probeUDP 对 UDP 端口做一次轻量探测：发一个空包，只有收到 ICMP 端口不可达
+// （connection refused）才判定为不可达；读超时说明对端没有明确拒绝（UDP 服务通常不回包）。
+func probeUDP(addr string, timeout time.Duration) error {
+	conn, err := net.DialTimeout("udp", addr, timeout)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	_ = conn.SetDeadline(time.Now().Add(timeout))
+	if _, err := conn.Write([]byte{0}); err != nil {
+		return err
+	}
+	buf := make([]byte, 512)
+	if _, err := conn.Read(buf); err != nil {
+		if ne, ok := err.(net.Error); ok && ne.Timeout() {
+			return nil
+		}
+		return err
+	}
+	return nil
 }
 
 // buildNode 校验请求并生成节点对象；old 非空表示编辑。

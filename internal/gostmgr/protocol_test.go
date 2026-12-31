@@ -167,3 +167,34 @@ func TestBuildLandingGeneric(t *testing.T) {
 		t.Fatalf("unexpected run command: %s", run)
 	}
 }
+
+// UDP 中转必须开启 keepalive：gost 默认 keepalive=false 时回完一个包就关闭通道，
+// QUIC 类协议（Hysteria2/TUIC）同一会话的后续报文会被丢弃。
+func TestBuildConfigLinkUDPRelayKeepalive(t *testing.T) {
+	n := &model.Node{
+		ID: "hy2", Mode: "link", Enabled: true, UDP: true,
+		ListenPort: 18443, TargetHost: "us.example.com", TargetPort: 443,
+	}
+	cfg := BuildConfig([]*model.Node{n}, BuildOptions{})
+	var udpSvc, tcpSvc *Service
+	for _, s := range cfg.Services {
+		switch s.Listener.Type {
+		case "udp":
+			udpSvc = s
+		case "tcp":
+			tcpSvc = s
+		}
+	}
+	if udpSvc == nil || tcpSvc == nil {
+		t.Fatalf("需要 TCP + UDP 两个中转服务: %#v", cfg.Services)
+	}
+	if v, _ := udpSvc.Listener.Metadata["keepalive"].(bool); !v {
+		t.Fatalf("UDP 中转必须开启 keepalive: %#v", udpSvc.Listener.Metadata)
+	}
+	if v, _ := udpSvc.Listener.Metadata["readBufferSize"].(int); v != 65535 {
+		t.Fatalf("UDP 中转 readBufferSize = %v, want 65535", udpSvc.Listener.Metadata["readBufferSize"])
+	}
+	if tcpSvc.Listener.Metadata != nil {
+		t.Fatalf("TCP 中转不应带 UDP 元数据: %#v", tcpSvc.Listener.Metadata)
+	}
+}

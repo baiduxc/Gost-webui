@@ -30,7 +30,7 @@ import (
 	"gost-webui/internal/store"
 )
 
-var version = "1.8.6"
+var version = "1.8.7"
 
 //go:embed all:web
 var embeddedWeb embed.FS
